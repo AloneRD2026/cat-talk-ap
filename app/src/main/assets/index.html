@@ -3,213 +3,481 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cat Talk</title>
-<meta name="claude:search" content="Cat Talk is a mobile-friendly app for communicating with a cat using cat-like sounds and body language. Tabs let you play meow, trill, chirp and purr sounds, learn gestures such as the slow blink, decode your cat's mood from tail, ear, eye and sound signals, and listen through the microphone to classify a meow. Warm dark theme, large buttons. Also known as a cat translator or cat language guide.">
+<title>Cat Talk 2.1</title>
+<meta name="claude:search" content="Cat Talk 2.1 is a cat communication app: speak a phrase and hear it as a cat call, point the live camera at your cat to read what it seems to want, listen to meows, play Cat TV prey games, run a calm-room soundscape, and keep a diary of what the cat likes. Warm dark theme, large buttons, mobile first.">
 <style>
 :root{--bg:#17130f;--card:#241d17;--card2:#2e251d;--ink:#f6ece0;--mut:#b5a594;--acc:#ffb347;--acc2:#ff7a59;--ok:#8fd694;--bad:#ff8a80;--line:#3a2f25}
-@media (prefers-color-scheme:light){:root{--bg:#fbf4ea;--card:#fff;--card2:#f5eadb;--ink:#2a2018;--mut:#7a6a58;--acc:#d9780a;--acc2:#d9482b;--ok:#2f8a3a;--bad:#c0392b;--line:#e8d9c4}}
-*{box-sizing:border-box}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
-.wrap{max-width:560px;margin:0 auto;padding:16px}
+.wrap{max-width:620px;margin:0 auto;padding:16px}
 h1{font-size:24px;margin:4px 0 2px}h2{font-size:18px;margin:18px 0 8px}
 .sub{color:var(--mut);font-size:14px;margin:0 0 12px}
-button{font:inherit;color:inherit;cursor:pointer}
+button,input{font:inherit;color:inherit}button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<h1>🐱 Cat Talk</h1>
-<p class="sub">Use sounds and body language cats really use. It's a guide, not a word-for-word translator: cats don't have a human-style language.</p>
-
-<style>
 .tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:5}
-.tabs button{flex:1;padding:10px 4px 12px;background:none;border:0;font-size:12px;color:var(--mut)}
-.tabs button span{display:block;font-size:22px}
+.tabs button{flex:1;padding:8px 2px 10px;background:none;border:0;font-size:11px;color:var(--mut)}
+.tabs button span{display:block;font-size:21px}
 .tabs button[aria-selected=true]{color:var(--acc);font-weight:600}
 .panel{display:none}.panel.on{display:block}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
 .row{display:flex;gap:8px;flex-wrap:wrap}
-.seg button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
+.seg{display:flex;gap:6px;margin:6px 0}
+.seg button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
 .seg button[aria-pressed=true]{background:var(--acc);color:#1b1208;border-color:var(--acc);font-weight:600}
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--card2);font-size:12px;color:var(--mut)}
+.go{padding:10px 14px;border-radius:12px;border:0;background:var(--acc);color:#1b1208;font-weight:600}
+.go.alt{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
+.bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+#fb{position:fixed;left:8px;right:8px;bottom:74px;z-index:6;background:var(--card2);border:1px solid var(--acc);border-radius:14px;padding:10px;display:none;max-width:604px;margin:0 auto}
+#fb .row{margin-top:6px}#fb button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 </style>
+</head>
+<body>
+<div class="wrap">
+<h1>🐱 Cat Talk <span class="pill">2.1</span></h1>
+<p class="sub">Uses sounds and body language cats really use. It's a guide, not a word-for-word translator: cats have no human-style language.</p>
 
-<!-- TALK -->
+<!-- ============ TALK ============ -->
 <section id="talk" class="panel on">
 <style>
 .snd{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
 .snd .ic{font-size:30px;width:56px;height:56px;border-radius:14px;background:var(--card2);display:grid;place-items:center}
 .snd b{display:block}.snd small{color:var(--mut)}
-.snd.play{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+.snd.play{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,179,71,.3)}
+#vtext{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
+#vout{margin-top:8px}
 </style>
-<h2>Talk to your cat</h2>
-<div class="seg row" id="vol" role="group" aria-label="Volume">
-<button data-v="0.25" aria-pressed="false">Quiet</button><button data-v="0.5" aria-pressed="true">Normal</button><button data-v="0.9" aria-pressed="false">Loud</button>
+<h2>Say it, he hears it</h2>
+<div class="card">
+<p class="sub" style="margin-bottom:6px">Speak naturally, for example "come, I give you some food". It is turned into the cat call for that meaning and played.</p>
+<div class="seg" id="vlang"><button data-l="en-US" aria-pressed="true">English</button><button data-l="fil-PH" aria-pressed="false">Filipino</button><button data-l="ar-AE" aria-pressed="false">Arabic</button></div>
+<button id="vgo" class="go" style="width:100%;padding:14px">🎤 Tap and speak</button>
+<p class="sub" style="margin:10px 0 4px">or type it:</p>
+<div class="row"><input id="vtext" placeholder="come, I give you some food" style="flex:1"><button id="vsend" class="go">Go</button></div>
+<div id="vout"></div>
 </div>
-<p class="sub" style="margin-top:8px">Start quiet and watch the ears. Soft sounds, one at a time, from a few feet away.</p>
+<h2>Cat sounds</h2>
+<div class="seg" id="vol" role="group" aria-label="Volume"><button data-v="0.25" aria-pressed="false">Quiet</button><button data-v="0.5" aria-pressed="true">Normal</button><button data-v="0.9" aria-pressed="false">Loud</button></div>
 <div id="sounds"></div>
 </section>
 
-<!-- GESTURES -->
-<section id="gest" class="panel">
+<!-- ============ WATCH ============ -->
+<section id="watch" class="panel">
 <style>
-.eyebox{display:grid;place-items:center;padding:8px 0}
-.eye{position:relative;width:200px;height:96px;border-radius:50%;background:#f4efe6;overflow:hidden;border:3px solid #6b5a46}
-.iris{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;background:radial-gradient(circle,#111 0 22%,#d9a521 24% 100%)}
-.iris::after{content:"";position:absolute;left:50%;top:6%;bottom:6%;width:12px;margin-left:-6px;border-radius:50%;background:#111}
-.lid{position:absolute;left:0;right:0;top:0;height:0;background:#8a6a48;transition:height 1.8s ease-in-out}
-.lid.shut{height:100%}
-#blinkMsg{text-align:center;font-weight:600;min-height:26px}
-.g h3{margin:0 0 4px;font-size:16px}.g p{margin:4px 0;font-size:14px}.g .m{color:var(--mut)}
-.avoid{border-color:#5a2f2a}.avoid h3{color:var(--bad)}
+#cv{width:100%;border-radius:16px;background:#000;display:block;aspect-ratio:4/3}
+.chip{display:inline-block;margin:4px 6px 0 0}
+.want h3{margin:0 0 4px}.want p{margin:4px 0}
 </style>
-<h2>Slow-blink trainer</h2>
-<div class="card">
-<div class="eyebox"><div class="eye"><div class="iris"></div><div class="lid" id="lid"></div></div></div>
-<div id="blinkMsg">Face your cat, relaxed.</div>
-<button id="blinkGo" class="snd" style="grid-template-columns:1fr;text-align:center;font-weight:600">Guide me through a slow blink</button>
+<h2>Live camera</h2>
+<p class="sub">Point the camera at your cat. It finds him, tracks movement, and combines it with his voice to estimate what he wants.</p>
+<div class="card" style="padding:8px">
+<canvas id="cv" width="640" height="480"></canvas>
+<div id="wstat" style="margin-top:6px"></div>
+<div class="row" style="margin-top:8px"><button id="wgo" class="go" style="flex:2">📷 Start camera</button><button id="wflip" class="go alt" style="flex:1">🔄 Flip</button></div>
 </div>
-<h2>Gestures cats understand</h2>
-<div id="gcards"></div>
+<div id="wwant" class="card want"><span class="sub">Start the camera to see a reading.</span></div>
 </section>
 
-<!-- DECODE -->
-<section id="dec" class="panel">
+<!-- ============ LISTEN ============ -->
+<section id="lis" class="panel">
+<style>.meter{height:14px;border-radius:9px;background:var(--card2);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok)}.ev{border-top:1px solid var(--line);padding:10px 0}.ev:first-child{border-top:0}.ev small{color:var(--mut)}</style>
+<h2>Listen to your cat</h2>
+<p class="sub">Measures each meow (length, pitch, rise or fall) and gives a rough guess. Nothing is recorded or uploaded.</p>
+<div class="card"><button id="lgo" class="go" style="width:100%">🎙️ Start listening</button><div class="meter" style="margin-top:12px"><i id="lvl"></i></div><p id="lmsg" class="sub" style="margin-top:8px">Not listening.</p></div>
+<div class="card" id="events"><span class="sub">Heard sounds will appear here.</span></div>
+</section>
+
+<!-- ============ PLAY ============ -->
+<section id="play" class="panel">
+<style>
+#tv{width:100%;border-radius:16px;display:block;touch-action:none;aspect-ratio:4/3;background:#10202a}
+.amb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.amb button{padding:14px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:15px}
+.amb button[aria-pressed=true]{background:var(--acc);color:#1b1208;font-weight:600}
+#dim{position:fixed;inset:0;background:#000;opacity:.94;z-index:20;display:none;color:#555;text-align:center;padding-top:45vh}
+</style>
+<div class="seg" id="pseg"><button data-p="tvp" aria-pressed="true">📺 Cat TV</button><button data-p="calm" aria-pressed="false">🌧️ Calm room</button></div>
+<div id="tvp">
+<p class="sub">Prey moves on the screen. Let him tap and chase it. Tap the screen yourself to "catch" it.</p>
+<div class="seg" id="prey"><button data-y="bird" aria-pressed="true">🐦</button><button data-y="mouse" aria-pressed="false">🐭</button><button data-y="bug" aria-pressed="false">🪲</button><button data-y="fish" aria-pressed="false">🐟</button><button data-y="laser" aria-pressed="false">🔴</button><button data-y="mix" aria-pressed="false">🎲</button></div>
+<canvas id="tv" width="640" height="480"></canvas>
+<div class="row" style="margin-top:8px;align-items:center"><button id="tvgo" class="go" style="flex:1">▶ Start Cat TV</button><b id="score" style="flex:1;text-align:right">Catches: 0</b></div>
+</div>
+<div id="calm" hidden>
+<p class="sub">Soft background for storms, fireworks, vet trips or when you're out.</p>
+<div class="amb" id="ambs"><button data-a="rain">🌧️ Rain</button><button data-a="birds">🐦 Birdsong</button><button data-a="purr">💤 Purring</button><button data-a="rainpurr">🌧️💤 Rain and purr</button></div>
+<h2>Timer</h2>
+<div class="seg" id="tmr"><button data-m="15" aria-pressed="false">15 min</button><button data-m="30" aria-pressed="true">30 min</button><button data-m="60" aria-pressed="false">60 min</button><button data-m="0" aria-pressed="false">No limit</button></div>
+<button id="dimgo" class="go alt" style="width:100%;margin-top:8px">🌙 Dim the screen</button>
+<p id="amsg" class="sub" style="margin-top:8px"></p>
+</div>
+<div id="dim">Tap to wake</div>
+</section>
+
+<!-- ============ LEARN ============ -->
+<section id="learn" class="panel">
 <style>
 .opt{display:flex;flex-wrap:wrap;gap:6px}
 .opt button{padding:7px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-size:14px}
 .opt button[aria-pressed=true]{background:var(--acc);color:#1b1208;border-color:var(--acc);font-weight:600}
-.bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
 .res h3{margin:0 0 4px}.res ul{margin:6px 0;padding-left:18px}
-.go{padding:10px 14px;border-radius:12px;border:0;background:var(--acc);color:#1b1208;font-weight:600}
+.eyebox{display:grid;place-items:center;padding:8px 0}
+.eye{position:relative;width:200px;height:96px;border-radius:50%;background:#f4efe6;overflow:hidden;border:3px solid #6b5a46}
+.iris{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;background:radial-gradient(circle,#111 0 22%,#d9a521 24% 100%)}
+.iris::after{content:"";position:absolute;left:50%;top:6%;bottom:6%;width:12px;margin-left:-6px;border-radius:50%;background:#111}
+.lid{position:absolute;left:0;right:0;top:0;height:0;background:#8a6a48;transition:height 1.8s ease-in-out}.lid.shut{height:100%}
+.g h3{margin:0 0 4px;font-size:16px}.g p{margin:4px 0;font-size:14px}.g .m{color:var(--mut)}.avoid{border-color:#5a2f2a}.avoid h3{color:var(--bad)}
 </style>
-<h2>What is my cat saying?</h2>
-<p class="sub">Tap everything you can see and hear right now. More signals give a better read.</p>
+<div class="seg" id="lseg"><button data-s="dec" aria-pressed="true">🧩 Decode mood</button><button data-s="ges" aria-pressed="false">👁️ Gestures</button></div>
+<div id="dec">
+<p class="sub">Tap everything you can see and hear right now.</p>
 <div id="groups"></div>
 <div id="result" class="card res" hidden></div>
-<button id="clear" class="go" style="background:var(--card2);color:var(--ink);border:1px solid var(--line)">Clear</button>
+<button id="clear" class="go alt">Clear</button>
+</div>
+<div id="ges" hidden>
+<div class="card"><div class="eyebox"><div class="eye"><div class="iris"></div><div class="lid" id="lid"></div></div></div>
+<div id="blinkMsg" style="text-align:center;font-weight:600;min-height:26px">Face your cat, relaxed.</div>
+<button id="blinkGo" class="go" style="width:100%;margin-top:8px">Guide me through a slow blink</button></div>
+<div id="gcards"></div>
+</div>
 </section>
 
-<!-- LISTEN -->
-<section id="lis" class="panel">
-<style>
-.meter{height:14px;border-radius:9px;background:var(--card2);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .05s}
-.ev{border-top:1px solid var(--line);padding:10px 0}.ev:first-child{border-top:0}.ev b{display:block}.ev small{color:var(--mut)}
-#lmsg{color:var(--mut);font-size:14px}
-</style>
-<h2>Listen to your cat</h2>
-<p class="sub">Uses the microphone to measure each meow (length, pitch, rise or fall) and gives a rough guess. Nothing is recorded or uploaded.</p>
-<div class="card">
-<button id="lgo" class="go" style="width:100%">🎙️ Start listening</button>
-<div class="meter" style="margin-top:12px"><i id="lvl"></i></div>
-<p id="lmsg">Not listening.</p>
-</div>
-<div class="card" id="events"><span class="sub">Heard sounds will appear here.</span></div>
+<!-- ============ DIARY ============ -->
+<section id="diary" class="panel">
+<style>.lk{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:8px 0}.lk small{color:var(--mut)}.lg{border-top:1px solid var(--line);padding:6px 0;font-size:14px}.lg small{color:var(--mut)}</style>
+<h2>What he likes</h2>
+<div class="card" id="likes"><span class="sub">Play a sound or Cat TV, then rate his reaction (or let the camera read it). Favourites appear here.</span></div>
+<h2>Diary</h2>
+<div class="card" id="log"><span class="sub">Nothing yet.</span></div>
+<button id="clrlog" class="go alt">Clear diary and likes</button>
 </section>
 </div>
+
+<div id="fb"></div>
 
 <nav class="tabs" role="tablist">
-<button role="tab" data-t="talk" aria-selected="true"><span>🔊</span>Talk</button>
-<button role="tab" data-t="gest" aria-selected="false"><span>👁️</span>Gestures</button>
-<button role="tab" data-t="dec" aria-selected="false"><span>🧩</span>Decode</button>
-<button role="tab" data-t="lis" aria-selected="false"><span>🎙️</span>Listen</button>
+<button data-t="talk" aria-selected="true"><span>🗣️</span>Talk</button>
+<button data-t="watch" aria-selected="false"><span>📷</span>Watch</button>
+<button data-t="lis" aria-selected="false"><span>🎙️</span>Listen</button>
+<button data-t="play" aria-selected="false"><span>📺</span>Play</button>
+<button data-t="learn" aria-selected="false"><span>🧩</span>Learn</button>
+<button data-t="diary" aria-selected="false"><span>📒</span>Diary</button>
 </nav>
 
 <script>
 "use strict";
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const NA=window.Android||null;
+function store(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem(k)||'null');}localStorage.setItem(k,JSON.stringify(v));}catch(e){return null;}}
 
 /* ---------- tabs ---------- */
 function showTab(t){
   $$('.panel').forEach(p=>p.classList.toggle('on',p.id===t));
   $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  window.scrollTo(0,0);
+  window.scrollTo(0,0);if(t==='diary')renderDiary();
 }
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+function segs(id,cb){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb(b);});}
 
 /* ---------- audio synth ---------- */
 let AC=null,vol=0.5;
-function ctx(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); } if(AC.state==='suspended')AC.resume(); return AC; }
-function ramp(param,pts,t0,dur){ // pts: [[0..1, value]]
-  param.setValueAtTime(pts[0][1],t0);
-  for(let i=1;i<pts.length;i++) param.linearRampToValueAtTime(pts[i][1],t0+pts[i][0]*dur);
-}
+function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
+function ramp(p,pts,t0,d){p.setValueAtTime(pts[0][1],t0);for(let i=1;i<pts.length;i++)p.linearRampToValueAtTime(pts[i][1],t0+pts[i][0]*d);}
 function voice(t0,{dur,f0,f1,f2,vib=0,vibD=0,saw=true,g=1}){
-  const a=ctx(),o=a.createOscillator();o.type=saw?'sawtooth':'triangle';
-  ramp(o.frequency,f0,t0,dur);
+  const a=ctx(),o=a.createOscillator();o.type=saw?'sawtooth':'triangle';ramp(o.frequency,f0,t0,dur);
   if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=vib;lg.gain.value=vibD;l.connect(lg).connect(o.frequency);l.start(t0);l.stop(t0+dur+.1);}
   const mix=a.createGain(),env=a.createGain();
   [[f1,3,1],[f2,6,.55]].forEach(([pts,q,gain])=>{const b=a.createBiquadFilter();b.type='bandpass';b.Q.value=q;ramp(b.frequency,pts,t0,dur);const gg=a.createGain();gg.gain.value=gain;o.connect(b).connect(gg).connect(mix);});
-  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5500;
-  mix.connect(lp).connect(env).connect(a.destination);
-  const pk=0.9*vol*g;
-  env.gain.setValueAtTime(0.0001,t0);env.gain.exponentialRampToValueAtTime(pk,t0+Math.min(.06,dur*.2));
-  env.gain.setValueAtTime(pk,t0+dur*.6);env.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
-  o.start(t0);o.stop(t0+dur+.05);
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5500;mix.connect(lp).connect(env).connect(a.destination);
+  const pk=0.9*vol*g;env.gain.setValueAtTime(0.0001,t0);env.gain.exponentialRampToValueAtTime(pk,t0+Math.min(.06,dur*.2));
+  env.gain.setValueAtTime(pk,t0+dur*.6);env.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.start(t0);o.stop(t0+dur+.05);
 }
-function meow(t0){voice(t0,{dur:.85,f0:[[0,480],[.25,700],[.6,580],[1,420]],f1:[[0,420],[.3,780],[1,450]],f2:[[0,1300],[.3,2300],[1,1000]],vib:6,vibD:9,g:1.4});}
-function mew(t0){voice(t0,{dur:.5,f0:[[0,880],[.35,1180],[1,900]],f1:[[0,700],[.4,1050],[1,800]],f2:[[0,2400],[.4,3000],[1,2500]],vib:7,vibD:14,g:1.2});}
-function mrrp(t0){voice(t0,{dur:.38,f0:[[0,420],[1,640]],f1:[[0,500],[1,800]],f2:[[0,1400],[1,2000]],vib:26,vibD:70,g:1.4});}
-function chirp(t0){for(let i=0;i<3;i++)voice(t0+i*.15,{dur:.11,f0:[[0,750],[1,1350]],f1:[[0,900],[1,1500]],f2:[[0,2200],[1,3000]],saw:false,g:1.2});}
-function chatter(t0){for(let i=0;i<7;i++)voice(t0+i*.085,{dur:.05,f0:[[0,1000],[1,900]],f1:[[0,1600],[1,1400]],f2:[[0,3200],[1,3000]],g:1.1});}
-function purr(t0){
-  const a=ctx(),dur=3.2,n=a.sampleRate*dur,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);
-  let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5;}
-  const s=a.createBufferSource();s.buffer=buf;
+function tone(t0,f0,f1,dur,g=.3,type='sine'){const a=ctx(),o=a.createOscillator(),e=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.linearRampToValueAtTime(f1,t0+dur);const pk=Math.max(.01,vol*g);e.gain.setValueAtTime(.0001,t0);e.gain.exponentialRampToValueAtTime(pk,t0+dur*.2);e.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(e).connect(a.destination);o.start(t0);o.stop(t0+dur+.02);}
+function meow(t){voice(t,{dur:.85,f0:[[0,480],[.25,700],[.6,580],[1,420]],f1:[[0,420],[.3,780],[1,450]],f2:[[0,1300],[.3,2300],[1,1000]],vib:6,vibD:9,g:1.4});}
+function mew(t){voice(t,{dur:.5,f0:[[0,880],[.35,1180],[1,900]],f1:[[0,700],[.4,1050],[1,800]],f2:[[0,2400],[.4,3000],[1,2500]],vib:7,vibD:14,g:1.2});}
+function mrrp(t){voice(t,{dur:.38,f0:[[0,420],[1,640]],f1:[[0,500],[1,800]],f2:[[0,1400],[1,2000]],vib:26,vibD:70,g:1.4});}
+function chirp(t){for(let i=0;i<3;i++)voice(t+i*.15,{dur:.11,f0:[[0,750],[1,1350]],f1:[[0,900],[1,1500]],f2:[[0,2200],[1,3000]],saw:false,g:1.2});}
+function chatter(t){for(let i=0;i<7;i++)voice(t+i*.085,{dur:.05,f0:[[0,1000],[1,900]],f1:[[0,1600],[1,1400]],f2:[[0,3200],[1,3000]],g:1.1});}
+function noiseBuf(sec,brown){const a=ctx(),n=Math.floor(a.sampleRate*sec),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5;}else d[i]=w;}return b;}
+function purr(t0,dur=3.2){
+  const a=ctx(),s=a.createBufferSource();s.buffer=noiseBuf(dur,true);
   const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;
-  const am=a.createGain();am.gain.value=.5;
-  const l=a.createOscillator(),lg=a.createGain();l.frequency.value=25;lg.gain.value=.5;l.connect(lg).connect(am.gain);
-  const env=a.createGain();env.gain.setValueAtTime(.0001,t0);env.gain.exponentialRampToValueAtTime(Math.max(.02,vol*.9),t0+.6);env.gain.setValueAtTime(Math.max(.02,vol*.9),t0+dur-.8);env.gain.exponentialRampToValueAtTime(.0001,t0+dur);
-  s.connect(lp).connect(am).connect(env).connect(a.destination);
-  s.start(t0);l.start(t0);s.stop(t0+dur);l.stop(t0+dur);
+  const am=a.createGain();am.gain.value=.5;const l=a.createOscillator(),lg=a.createGain();l.frequency.value=25;lg.gain.value=.5;l.connect(lg).connect(am.gain);
+  const env=a.createGain(),pk=Math.max(.02,vol*.9);env.gain.setValueAtTime(.0001,t0);env.gain.exponentialRampToValueAtTime(pk,t0+.6);env.gain.setValueAtTime(pk,t0+dur-.8);env.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  s.connect(lp).connect(am).connect(env).connect(a.destination);s.start(t0);l.start(t0);s.stop(t0+dur);l.stop(t0+dur);
 }
-function dinner(t0){mew(t0);mew(t0+.7);mrrp(t0+1.4);}
+function dinner(t){mew(t);mew(t+.7);mrrp(t+1.4);}
+function tweet(t){const n=2+Math.floor(Math.random()*3),b=2400+Math.random()*1500;for(let i=0;i<n;i++)tone(t+i*.11,b+i*120,b+300+Math.random()*500,.09,.18);}
+function squeak(t){tone(t,2600,3600,.07,.2);tone(t+.1,3000,2400,.06,.2);}
 const SOUNDS={
-  meow:{ic:'😺',n:'Friendly meow',w:'A calm "hi, I see you." Cats mostly meow at people, not at each other.',f:meow,d:900},
-  mrrp:{ic:'🌀',n:'Trill / mrrp',w:'Greeting. Mother cats trill to say "follow me". Use when your cat walks in.',f:mrrp,d:450},
-  chirp:{ic:'🐦',n:'Chirp',w:'Short rising chirps invite attention and play. Good for getting a look.',f:chirp,d:600},
-  mew:{ic:'🍼',n:'Kitten mew',w:'High and soft. Reads as "come here, I will care for you". Use gently.',f:mew,d:600},
-  dinner:{ic:'🥣',n:'Dinner call',w:'Two mews and a trill. Pair it with the same routine each time so it means something.',f:dinner,d:1900},
-  chatter:{ic:'🪟',n:'Hunting chatter',w:'The "ek-ek-ek" cats make at birds. Play cue: use with a wand toy.',f:chatter,d:800},
-  purr:{ic:'💤',n:'Purr',w:'Calm, content. An approximation to set a relaxed mood. Skip it if your cat is stressed.',f:purr,d:3300}
+ meow:{ic:'😺',n:'Friendly meow',w:'A calm "hi, I see you."',f:meow,d:900},
+ mrrp:{ic:'🌀',n:'Trill / mrrp',w:'Greeting. Mother cats trill to say "follow me".',f:mrrp,d:450},
+ chirp:{ic:'🐦',n:'Chirp',w:'Short rising chirps invite attention and play.',f:chirp,d:600},
+ mew:{ic:'🍼',n:'Kitten mew',w:'High and soft: "come here, I will care for you".',f:mew,d:600},
+ dinner:{ic:'🥣',n:'Dinner call',w:'Two mews and a trill. Use it the same way every meal so it means food.',f:dinner,d:1900},
+ chatter:{ic:'🪟',n:'Hunting chatter',w:'The "ek-ek-ek" cats make at birds. Play cue.',f:chatter,d:800},
+ purr:{ic:'💤',n:'Purr',w:'Calm and content. Skip it if he is stressed.',f:t=>purr(t),d:3300}
 };
-function playSound(id){const s=SOUNDS[id];try{const a=ctx();s.f(a.currentTime+.03);}catch(e){return;}
-  const el=document.querySelector('[data-snd="'+id+'"]');if(el){el.classList.add('play');setTimeout(()=>el.classList.remove('play'),s.d);}}
+function playSound(id,log=true){const s=SOUNDS[id];try{s.f(ctx().currentTime+.03);}catch(e){return;}
+  const el=document.querySelector('[data-snd="'+id+'"]');if(el){el.classList.add('play');setTimeout(()=>el.classList.remove('play'),s.d);}
+  if(log)stimulus('snd:'+id,s.n);}
 $('#sounds').innerHTML=Object.entries(SOUNDS).map(([id,s])=>`<button class="snd" data-snd="${id}"><span class="ic">${s.ic}</span><span><b>${s.n}</b><small>${s.w}</small></span></button>`).join('');
 $$('[data-snd]').forEach(b=>b.onclick=()=>playSound(b.dataset.snd));
-$$('#vol button').forEach(b=>b.onclick=()=>{vol=+b.dataset.v;$$('#vol button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+segs('vol',b=>{vol=+b.dataset.v;});
 
-/* ---------- gestures ---------- */
-const GEST=[
- ['😌','Slow blink','Look softly, close your eyes for about 2 seconds, open slowly.','Cat version of a smile: "I trust you." Cats often blink back.'],
- ['☝️','Finger nose-greeting','Hold one finger out at nose height, a few inches away. Let your cat come to you.','Mimics a cat nose-touch. A sniff or head bump means hello.'],
- ['🙈','Look away','Soften your gaze and glance to the side or at the floor.','Direct staring is a challenge in cat language. Looking away says "no threat".'],
- ['🧎','Get low and sideways','Sit or crouch, turn your body slightly to the side, stay small.','Less looming, more inviting. Good for shy or new cats.'],
- ['🤲','Back-of-hand offer','Rest a loose hand low and still. Don\'t reach for the head.','Gives the cat control of the contact.'],
- ['🫳','Cheek and chin scratch','Scratch under the chin, cheeks and base of ears. Stop if the tail lashes or skin ripples.','These are the places cats groom each other.'],
- ['🎣','Wand-toy hunt','Move the toy away from your cat like prey: slow, stop, dart, then let it catch.','Play is how cats bond and burn off energy. Use toys, not hands.']
+/* ---------- diary, likes, reactions ---------- */
+let LOG=store('ct_log')||[],LIKES=store('ct_likes')||{};
+function logAdd(k,x){LOG.unshift({t:Date.now(),k,x});LOG=LOG.slice(0,150);store('ct_log',LOG);}
+const tm=t=>new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+function renderDiary(){
+  const e=Object.entries(LIKES).filter(([,v])=>v.n).map(([id,v])=>[id,v,(v.pos-v.neg)/v.n]).sort((a,b)=>b[2]-a[2]||b[1].n-a[1].n);
+  $('#likes').innerHTML=e.length?e.map(([id,v,s])=>`<div class="lk"><b>${v.label}</b><span>${Math.round((s+1)*50)}%</span><small>${v.pos} liked, ${v.neu} ignored, ${v.neg} disliked</small><div class="bar" style="grid-column:1/-1"><i style="width:${Math.round((s+1)*50)}%"></i></div></div>`).join(''):'<span class="sub">Play a sound or Cat TV, then rate his reaction (or let the camera read it). Favourites appear here.</span>';
+  const L=$('#log');L.innerHTML=LOG.length?'':'<span class="sub">Nothing yet.</span>';
+  LOG.slice(0,60).forEach(r=>{const d=document.createElement('div');d.className='lg';d.innerHTML='<small></small> ';d.firstChild.textContent=new Date(r.t).toLocaleDateString([], {day:'numeric',month:'short'})+' '+tm(r.t)+' · '+r.k;d.append(r.x);L.appendChild(d);});
+}
+let armed=false;$('#clrlog').onclick=function(){if(!armed){armed=true;this.textContent='Tap again to clear everything';setTimeout(()=>{armed=false;this.textContent='Clear diary and likes';},4000);return;}LOG=[];LIKES={};store('ct_log',LOG);store('ct_likes',LIKES);armed=false;this.textContent='Clear diary and likes';renderDiary();};
+let pend=null,fbTimer=null;
+function rate(cat){if(!pend)return;const v=LIKES[pend.id]||(LIKES[pend.id]={n:0,pos:0,neu:0,neg:0,label:pend.label});
+  if(pend.cat)v[pend.cat]--;else v.n++;v[cat]++;pend.cat=cat;store('ct_likes',LIKES);logAdd('Reaction',pend.label+': '+({pos:'liked',neu:'ignored',neg:'disliked'})[cat]+(pend.auto?' (camera)':' (you)'));}
+function showFb(msg){const f=$('#fb');f.style.display='block';f.innerHTML='<div></div><div class="row"><button data-r="pos">👍 Liked</button><button data-r="neu">😐 Ignored</button><button data-r="neg">👎 Didn\'t like</button></div>';f.firstChild.textContent=msg;
+  $$('#fb [data-r]').forEach(b=>b.onclick=()=>{if(pend){pend.auto=false;rate(b.dataset.r);}f.firstChild.textContent='Saved. Thanks!';setTimeout(()=>f.style.display='none',900);});
+  clearTimeout(fbTimer);fbTimer=setTimeout(()=>{f.style.display='none';},16000);}
+function stimulus(id,label){
+  logAdd('Played',label);pend={id,label,t0:Date.now(),cat:null,auto:false};
+  const mine=pend;showFb('How did he react to "'+label+'"?');
+  if(W.running){setTimeout(()=>{if(pend!==mine)return;const r=readReaction(mine.t0);if(r){mine.auto=true;rate(r.cat);$('#fb').firstChild.textContent='Camera read: '+r.text+'. Tap to correct.';}},9000);}
+}
+function readReaction(t0){
+  const b=W.buf.filter(s=>s.t>=t0-5000&&s.t<t0),a=W.buf.filter(s=>s.t>t0+500&&s.t<=t0+9000);
+  if(!a.length||!b.length)return null;
+  const m=x=>x.reduce((p,c)=>p+c,0)/x.length,pb=m(b.map(s=>s.present?1:0)),pa=m(a.map(s=>s.present?1:0));
+  const mb=m(b.map(s=>s.motion)),ma=m(a.map(s=>s.motion)),ab=m(b.map(s=>s.area)),aa=m(a.map(s=>s.area));
+  const replied=VDW.last>t0&&VDW.last<t0+9000;
+  if(replied)return{cat:'pos',text:'he answered you'};
+  if(pb>.5&&pa<.3)return{cat:'neg',text:'he left'};
+  if(ma-mb>.03||aa>ab*1.25)return{cat:'pos',text:'he got interested'};
+  if(aa<ab*.7)return{cat:'neg',text:'he moved away'};
+  return{cat:'neu',text:'little reaction'};
+}
+
+/* ---------- voice to cat ---------- */
+const INTENTS=[
+ {id:'food',n:'Dinner call',k:['food','eat','dinner','lunch','breakfast','hungry','treat','feed','kain','pagkain','kumain','gutom','طعام','أكل','اكل','عشاء','غداء'],play:t=>dinner(t),d:1900},
+ {id:'come',n:'Come here call',k:['come','here','halika','lapit','tara','تعال','تعالي'],play:t=>{mrrp(t);mew(t+.55);},d:1200},
+ {id:'play',n:'Play invitation',k:['play','toy','game','laro','maglaro','لعب','العب'],play:t=>{chirp(t);chatter(t+.7);},d:1500},
+ {id:'love',n:'Purr (affection)',k:['love','good boy','good girl','pretty','cute','handsome','mahal','ganda','gwapo','حبيبي','جميل','احبك'],play:t=>purr(t,3.2),d:3300},
+ {id:'sleep',n:'Purr (calm, sleep)',k:['sleep','night','bed','rest','tulog','matulog','نام','نوم'],play:t=>purr(t,3.2),d:3300},
+ {id:'hello',n:'Friendly meow (hello)',k:['hello','hi','hey','morning','kumusta','magandang','مرحبا','صباح','هلا'],play:t=>meow(t),d:900}
 ];
-const AVOID=[
- ['🚫','Don\'t do these','Stare at your cat; loom over it or grab it from above; touch the belly uninvited (rolling over often means trust, not "pet me"); shout or hiss; hold a cat that is struggling.']
-];
-$('#gcards').innerHTML=GEST.map(g=>`<div class="card g"><h3>${g[0]} ${g[1]}</h3><p>${g[2]}</p><p class="m">${g[3]}</p></div>`).join('')+AVOID.map(g=>`<div class="card g avoid"><h3>${g[0]} ${g[1]}</h3><p>${g[3]||g[2]}</p></div>`).join('');
-let blinking=false;
-$('#blinkGo').onclick=()=>{
-  if(blinking)return;blinking=true;const m=$('#blinkMsg'),lid=$('#lid');
-  const steps=[[0,'Look at your cat softly.',()=>lid.classList.remove('shut')],[2500,'Close your eyes slowly…',()=>lid.classList.add('shut')],[4300,'Hold. Count to two.',()=>{}],[6300,'Open slowly…',()=>lid.classList.remove('shut')],[8300,'Now look away gently. Watch for a blink back.',()=>{}],[11500,'Done. Try again in a minute.',()=>{blinking=false;}]];
-  steps.forEach(([t,msg,fn])=>setTimeout(()=>{m.textContent=msg;fn();},t));
+function intentOf(text){const s=' '+text.toLowerCase()+' ';for(const it of INTENTS){if(it.k.some(w=>s.includes(w.length<4&&/^[a-z]+$/.test(w)?' '+w+' ':w)))return it;}return null;}
+function convert(text){
+  text=(text||'').trim();if(!text)return;const it=intentOf(text),o=$('#vout');
+  try{ctx();}catch(e){}
+  const t=ctx().currentTime+.05;
+  if(it){it.play(t);o.innerHTML='<div class="card" style="margin:0"><small class="sub">You said</small><div id="said"></div><b>→ '+it.n+'</b><div class="sub">Played as the cat call for that meaning. Use the same call for the same thing and he will learn it.</div></div>';stimulus('voice:'+it.id,'Voice: '+it.n);}
+  else{meow(t);o.innerHTML='<div class="card" style="margin:0"><small class="sub">You said</small><div id="said"></div><b>→ Friendly meow</b><div class="sub">No special meaning found, so a friendly meow was played. Try words like food, come, play, love, sleep.</div></div>';stimulus('voice:hello','Voice: friendly meow');}
+  $('#said').textContent='“'+text+'”';
+}
+$('#vsend').onclick=()=>convert($('#vtext').value);
+$('#vtext').addEventListener('keydown',e=>{if(e.key==='Enter')convert($('#vtext').value);});
+segs('vlang');
+let vlang='en-US',listeningV=false;
+window.onNativeSpeech=(txt,fin)=>{$('#vout').textContent='Heard: '+txt;if(fin){listeningV=false;$('#vgo').textContent='🎤 Tap and speak';convert(txt);}};
+window.onNativeSpeechState=s=>{if(s==='error'||s==='end'){if(listeningV){listeningV=false;$('#vgo').textContent='🎤 Tap and speak';if(s==='error')$('#vout').textContent='Could not hear you. Try again, or type it.';}}};
+$('#vgo').onclick=()=>{
+  const l=$('#vlang button[aria-pressed=true]').dataset.l;
+  if(NA&&NA.startSpeech){listeningV=true;$('#vgo').textContent='🎤 Listening… speak now';NA.startSpeech(l);return;}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){$('#vout').textContent='Speech is not available here. Type it instead.';return;}
+  const r=new SR();r.lang=l;r.onresult=e=>convert(e.results[0][0].transcript);r.onerror=()=>{$('#vout').textContent='Could not hear you. Type it instead.';};r.onend=()=>{$('#vgo').textContent='🎤 Tap and speak';};
+  $('#vgo').textContent='🎤 Listening… speak now';try{r.start();}catch(e){}
 };
 
-/* ---------- decode ---------- */
+/* ---------- vocal detector (shared) ---------- */
+function pitchOf(buf,sr){let r0=0;for(let i=0;i<buf.length;i++)r0+=buf[i]*buf[i];if(r0/buf.length<1e-5)return null;
+  const lmin=Math.floor(sr/1500),lmax=Math.floor(sr/150);let best=0,bl=0;
+  for(let l=lmin;l<=lmax;l++){let s=0;for(let i=0;i<buf.length-l;i++)s+=buf[i]*buf[i+l];s/=r0;if(s>best){best=s;bl=l;}}
+  return best>.45?{f:sr/bl,c:best}:null;}
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0;};
+function classify(e){let t,m,reply;
+  if(e.cent<420&&e.dur>1.2&&(!e.p||e.pr<.3)){t='Purr';m='Calm and content (cats also purr to self-soothe when stressed).';reply=null;}
+  else if(e.dur<.45&&e.slope>.06){t='Chirp or trill';m='Friendly greeting or a "follow me" call.';reply='mrrp';}
+  else if(e.dur>=1.4&&e.p<520){t='Long low yowl';m='Demanding, lonely or distressed. Check food, water, litter and doors. If it is new or constant, call a vet.';reply=null;}
+  else if(e.p>=800&&e.dur<1){t='High, kitten-like mew';m='Asking for care or attention.';reply='mew';}
+  else if(e.slope<-.1){t='Falling meow';m='A request or mild complaint: food, a door, attention.';reply='meow';}
+  else if(e.slope>.1){t='Rising meow';m='A greeting or a "hey?" question.';reply='mrrp';}
+  else{t='Plain meow';m='Attention or hello.';reply='meow';}
+  if(e.peak>.35&&t!=='Purr')m+=' It was loud, so he means it.';return{t,m,reply};}
+const VDW={last:0}; // last vocal time shared
+function makeVD(stream,{onEvent,onLevel}){
+  const a=ctx(),src=a.createMediaStreamSource(stream),an=a.createAnalyser();an.fftSize=2048;src.connect(an);
+  const td=new Float32Array(2048),fd=new Uint8Array(an.frequencyBinCount),sr=a.sampleRate;let floor=.01,cur=null,quiet=0;
+  const timer=setInterval(()=>{
+    an.getFloatTimeDomainData(td);an.getByteFrequencyData(fd);let s=0,pk=0;for(const v of td){s+=v*v;if(Math.abs(v)>pk)pk=Math.abs(v);}const rms=Math.sqrt(s/td.length);
+    onLevel&&onLevel(rms);const thr=Math.max(.02,floor*3);
+    if(rms>thr){if(!cur)cur={t0:performance.now(),ps:[],cs:[],peak:0};quiet=0;cur.peak=Math.max(cur.peak,pk);VDW.last=Date.now();
+      const p=pitchOf(td,sr);if(p)cur.ps.push(p.f);let n=0,d=0;for(let i=1;i<fd.length;i++){n+=i*fd[i];d+=fd[i];}cur.cs.push(d?n/d*sr/2048:0);}
+    else{floor=.97*floor+.03*rms;if(cur){quiet++;if(quiet>8){const dur=(performance.now()-cur.t0)/1000-.25;
+      if(dur>.12){const k=Math.max(2,Math.floor(cur.ps.length/3)),a1=med(cur.ps.slice(0,k)),a2=med(cur.ps.slice(-k));
+        onEvent({dur,p:med(cur.ps),pr:cur.ps.length/Math.max(1,cur.cs.length),slope:cur.ps.length>3&&a1?(a2-a1)/a1:0,cent:med(cur.cs),peak:cur.peak});}
+      cur=null;quiet=0;}}}
+  },30);
+  return{stop(){clearInterval(timer);try{src.disconnect();}catch(e){}}};
+}
+/* listen tab */
+let LS=null,LST=null;const EV=[];
+function stopListen(){if(LS){LS.stop();LS=null;}if(LST){LST.getTracks().forEach(t=>t.stop());LST=null;}$('#lgo').textContent='🎙️ Start listening';$('#lmsg').textContent='Not listening.';$('#lvl').style.width='0';}
+$('#lgo').onclick=async()=>{
+  if(LS){stopListen();return;}
+  try{LST=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  catch(e){$('#lmsg').textContent='Microphone blocked. Allow it for Cat Talk in your phone settings and try again.';return;}
+  $('#lgo').textContent='⏹ Stop listening';$('#lmsg').textContent='Listening… keep it quiet and put the phone near your cat.';
+  LS=makeVD(LST,{onLevel:r=>{$('#lvl').style.width=Math.min(100,r*600)+'%';},onEvent:e=>{const c=classify(e);EV.unshift({...e,...c});logAdd('Heard',c.t);
+    $('#events').innerHTML=EV.slice(0,8).map(x=>`<div class="ev"><b>${x.t} <span class="pill">rough guess</span></b><br><small>${x.dur.toFixed(1)} s${x.p?`, about ${Math.round(x.p)} Hz`:''}</small><div>${x.m}</div>${x.reply?`<button class="go" data-r="${x.reply}" style="margin-top:6px">▶ Reply: ${SOUNDS[x.reply].n}</button>`:''}</div>`).join('');
+    $$('#events [data-r]').forEach(b=>b.onclick=()=>playSound(b.dataset.r));}});
+};
+
+/* ---------- watch (camera) ---------- */
+const W={running:false,stream:null,facing:'environment',model:null,modelState:'none',buf:[],box:null,miss:99,vd:null,as:null,busy:false,prev:null,timers:[]};
+const SM=document.createElement('canvas');SM.width=64;SM.height=48;const sx=SM.getContext('2d',{willReadFrequently:true});
+const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
+async function loadModel(){
+  if(W.modelState!=='none')return;W.modelState='loading';stat();
+  try{if(!window.tf)await loadScript('lib/tf.min.js');if(!window.cocoSsd)await loadScript('lib/coco-ssd.min.js');W.model=await cocoSsd.load({base:'lite_mobilenet_v2'});W.modelState='ready';}
+  catch(e){W.modelState='failed';}stat();
+}
+function stat(){
+  const m={none:'',loading:'Loading cat finder (needs internet the first time)…',ready:'Cat finder ready',failed:'Cat finder offline: using motion only'}[W.modelState];
+  const last=W.buf[W.buf.length-1];
+  $('#wstat').innerHTML=(m?`<span class="pill chip">${m}</span>`:'')+(last?`<span class="pill chip">${last.present?'Cat in view':(W.modelState==='ready'?'No cat in view':'Movement '+(last.motion>.02?'yes':'low'))}</span><span class="pill chip">Motion ${Math.round(Math.min(1,last.motion*8)*100)}%</span>`:'');
+}
+function drawLoop(){
+  if(!W.running)return;const c=$('#cv'),g=c.getContext('2d');
+  if(vid.videoWidth){if(c.width!==vid.videoWidth){c.width=vid.videoWidth;c.height=vid.videoHeight;}g.drawImage(vid,0,0);
+    if(W.box&&W.miss<3){g.strokeStyle='#ffb347';g.lineWidth=Math.max(3,c.width/160);g.strokeRect(...W.box);}}
+  requestAnimationFrame(drawLoop);
+}
+async function detectLoop(){
+  if(!W.running)return;
+  if(W.model&&!W.busy&&vid.videoWidth){W.busy=true;try{const r=await W.model.detect(vid,6,.3);const cats=r.filter(x=>x.class==='cat').sort((a,b)=>b.score-a.score);
+    if(cats.length){W.box=cats[0].bbox;W.miss=0;}else W.miss++;}catch(e){W.miss++;}W.busy=false;}
+  setTimeout(detectLoop,350);
+}
+function sample(){
+  if(!W.running||!vid.videoWidth)return;
+  sx.drawImage(vid,0,0,64,48);const d=sx.getImageData(0,0,64,48).data,gray=new Uint8Array(64*48);
+  for(let i=0;i<gray.length;i++)gray[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
+  let x0=0,y0=0,x1=64,y1=48;const useBox=W.model&&W.box&&W.miss<3,vw=vid.videoWidth,vh=vid.videoHeight;
+  if(useBox){const[b0,b1,bw,bh]=W.box;x0=Math.max(0,Math.floor(b0/vw*64));y0=Math.max(0,Math.floor(b1/vh*48));x1=Math.min(64,Math.ceil((b0+bw)/vw*64));y1=Math.min(48,Math.ceil((b1+bh)/vh*48));}
+  let sum=0,n=0;if(W.prev){for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*64+x;sum+=Math.abs(gray[i]-W.prev[i]);n++;}}
+  W.prev=gray;const motion=n?sum/n/255:0;
+  const present=W.modelState==='ready'?!!useBox:motion>.015;
+  const area=useBox?(W.box[2]*W.box[3])/(vw*vh):0,cx=useBox?(W.box[0]+W.box[2]/2)/vw:.5,asp=useBox?W.box[2]/W.box[3]:1;
+  W.buf.push({t:Date.now(),present,motion,area,cx,asp,vocal:Date.now()-VDW.last<500});if(W.buf.length>400)W.buf.shift();
+  stat();
+}
+const avg=x=>x.length?x.reduce((p,c)=>p+c,0)/x.length:0;
+function interpret(){
+  const now=Date.now(),w=W.buf.filter(s=>now-s.t<3500),l=W.buf.filter(s=>now-s.t<10000);if(w.length<5)return;
+  const pres=avg(w.map(s=>s.present?1:0))>.5,m3=avg(w.map(s=>s.motion)),m10=avg(l.map(s=>s.motion)),voc=l.some(s=>now-s.t<7000&&s.vocal)||now-VDW.last<7000;
+  const ar=w.map(s=>s.area),a1=avg(ar.slice(0,Math.ceil(ar.length/3))),a2=avg(ar.slice(-Math.ceil(ar.length/3))),grow=a1>0?a2/a1:1,aNow=avg(ar.slice(-5));
+  const cxs=l.filter(s=>s.present).map(s=>s.cx),pace=cxs.length>10?Math.max(...cxs)-Math.min(...cxs):0,asp=avg(w.filter(s=>s.present).map(s=>s.asp));
+  const full=W.modelState==='ready';let st,want,tip,play=null,conf=full?'medium':'low';
+  if(full&&!pres){st='Out of view';want='Nothing from you right now.';tip='Aim the camera where he usually rests, or wait for him to come back.';}
+  else if(!full){ if(m3>.07){st='Lots of movement';want='Probably playing or exploring.';tip='Offer a wand toy or Cat TV.';play='chatter';}
+    else if(m3>.02){st='Some movement';want='Awake and moving about.';tip='Watch for pacing or calling.';}
+    else{st='Very still';want='Resting or watching something.';tip='Leave him be, or slow-blink at him.';}}
+  else if(m3>.09){st='Playing or hunting';want='Wants to play, or has spotted prey.';tip='Bring out a wand toy or start Cat TV. Let him catch something.';play='chirp';}
+  else if(grow>1.25&&m3>.02){st='Coming toward the camera';want=voc?'Wants food or attention. He is walking up and calling.':'Wants attention, petting or food.';tip=voc?'Check the bowl and routine, then answer with a soft meow.':'Greet him with a slow blink and a soft trill.';play=voc?'meow':'mrrp';}
+  else if(grow<.8&&m3>.02){st='Walking away';want='Nothing from you right now.';tip='No need to follow him.';}
+  else if(pace>.45&&m3>.025){st='Pacing';want=voc?'Wants something: food, a door opened or play.':'Restless. Maybe bored, hungry or wants out.';tip='Check the door and bowl, or try Cat TV.';play=voc?'dinner':'chirp';}
+  else if(aNow>.3&&m3<.02&&voc){st='Close and calling';want='Wants food or attention right now.';tip='Check the bowl and routine, then answer softly.';play='meow';}
+  else if(m10<.012&&asp>1.25){st='Resting';want='Comfortable and content. Wants to be left alone.';tip='Let him rest. A slow blink from a distance is fine.';}
+  else if(m3<.025){st='Sitting alert, watching';want='Something has his attention: you, a window or a sound.';tip='Follow his gaze. Offer Cat TV if it is prey.';}
+  else{st='Moving around';want='Awake and exploring.';tip='Watch for pacing or calling.';}
+  $('#wwant').innerHTML=`<span class="pill">Confidence: ${conf}</span><h3 style="margin-top:6px">${st}</h3><p><b>Seems to want:</b> ${want}</p><p class="sub">${tip}</p>`+(play?`<button class="go" id="wplay">▶ Reply: ${SOUNDS[play].n}</button>`:'');
+  const b=$('#wplay');if(b)b.onclick=()=>playSound(play);
+  if(W.last!==st){W.last=st;logAdd('Camera',st+' — '+want);}
+}
+async function startWatch(){
+  try{W.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:W.facing,width:{ideal:640},height:{ideal:480}},audio:false});}
+  catch(e){$('#wwant').innerHTML='<span class="sub">Camera blocked. Allow the camera for Cat Talk in your phone settings and try again.</span>';return;}
+  vid.srcObject=W.stream;await vid.play().catch(()=>{});W.running=true;W.buf=[];W.prev=null;W.box=null;W.miss=99;
+  $('#wgo').textContent='⏹ Stop camera';
+  try{W.as=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});W.vd=makeVD(W.as,{onEvent:e=>{const c=classify(e);logAdd('Heard',c.t);}});}catch(e){}
+  drawLoop();detectLoop();W.timers=[setInterval(sample,200),setInterval(interpret,1000)];loadModel();
+  if(NA&&NA.keepScreenOn)NA.keepScreenOn(true);
+}
+function stopWatch(){W.running=false;W.timers.forEach(clearInterval);W.timers=[];
+  if(W.stream)W.stream.getTracks().forEach(t=>t.stop());W.stream=null;if(W.vd)W.vd.stop();W.vd=null;if(W.as)W.as.getTracks().forEach(t=>t.stop());W.as=null;
+  $('#wgo').textContent='📷 Start camera';if(NA&&NA.keepScreenOn&&!tvRun&&!ambOn)NA.keepScreenOn(false);}
+$('#wgo').onclick=()=>W.running?stopWatch():startWatch();
+$('#wflip').onclick=async()=>{W.facing=W.facing==='environment'?'user':'environment';if(W.running){stopWatch();await startWatch();}};
+
+/* ---------- Cat TV ---------- */
+const tv=$('#tv'),tg=tv.getContext('2d');let tvRun=false,preyKind='bird',prey=null,score=0,parts=[],tvT=0,tvSnd=0;
+segs('pseg',b=>{$('#tvp').hidden=b.dataset.p!=='tvp';$('#calm').hidden=b.dataset.p!=='calm';});
+segs('prey',b=>{preyKind=b.dataset.y;if(tvRun){spawn();stimulus('tv:'+preyKind,'Cat TV: '+PN[preyKind]);}});
+const PN={bird:'bird',mouse:'mouse',bug:'bug',fish:'fish',laser:'red dot',mix:'mixed prey'},EM={bird:'🐦',mouse:'🐭',bug:'🪲',fish:'🐟'};
+function spawn(){const k=preyKind==='mix'?['bird','mouse','bug','fish','laser'][Math.floor(Math.random()*5)]:preyKind;
+  const W_=tv.width,H=tv.height,left=Math.random()<.5;
+  prey={k,x:left?-40:W_+40,y:H*(.2+Math.random()*.6),vx:(left?1:-1)*(120+Math.random()*80),vy:0,ph:Math.random()*6,pause:0,life:0,fl:false,tx:W_/2,ty:H/2};
+  if(k==='laser'){prey.x=W_/2;prey.y=H/2;}}
+function pBg(){const k=prey?prey.k:preyKind;const g=tg.createLinearGradient(0,0,0,tv.height);
+  if(k==='fish'){g.addColorStop(0,'#0b3a57');g.addColorStop(1,'#04202f');}else if(k==='bird'){g.addColorStop(0,'#5aa5d6');g.addColorStop(1,'#cfe9f7');}else if(k==='mouse'||k==='laser'){g.addColorStop(0,'#3b2a1d');g.addColorStop(1,'#1d140d');}else{g.addColorStop(0,'#2a4a24');g.addColorStop(1,'#16301a');}
+  tg.fillStyle=g;tg.fillRect(0,0,tv.width,tv.height);}
+function tvStep(ts){
+  if(!tvRun)return;const dt=Math.min(.05,(ts-tvT)/1000||.016);tvT=ts;const Wd=tv.width,H=tv.height;
+  if(!prey)spawn();const p=prey;p.life+=dt;p.ph+=dt;
+  if(p.k==='bird'){if(p.pause>0){p.pause-=dt;if(Math.random()<.02)p.y+=(Math.random()-.5)*6;}else{p.x+=p.vx*dt;p.y+=Math.sin(p.ph*4)*60*dt;if(Math.random()<.004){p.pause=1+Math.random()*1.5;}}}
+  else if(p.k==='mouse'){if(p.pause>0)p.pause-=dt;else{p.x+=p.vx*1.2*dt;p.y+=Math.sin(p.ph*9)*20*dt;if(Math.random()<.01)p.pause=.4+Math.random()*.8;}}
+  else if(p.k==='bug'){if(p.pause>0)p.pause-=dt;else{if(Math.random()<.03){p.tx=Wd*.1+Math.random()*Wd*.8;p.ty=H*.1+Math.random()*H*.8;}
+    const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy)||1;p.x+=dx/d*150*dt;p.y+=dy/d*150*dt;if(d<8&&Math.random()<.4)p.pause=.5+Math.random();}if(p.life>14)spawn();}
+  else if(p.k==='fish'){p.x+=p.vx*.7*dt;p.y+=Math.sin(p.ph*2)*40*dt;}
+  else{if(Math.random()<.02){p.tx=Wd*.1+Math.random()*Wd*.8;p.ty=H*.1+Math.random()*H*.8;}const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy)||1,sp=d>120?420:180;p.x+=dx/d*sp*dt;p.y+=dy/d*sp*dt;if(p.life>20)spawn();}
+  p.y=Math.max(30,Math.min(H-30,p.y));
+  if((p.vx>0&&p.x>Wd+60)||(p.vx<0&&p.x<-60))if(p.k!=='bug'&&p.k!=='laser')spawn();
+  tvSnd-=dt;if(tvSnd<=0){const t=ctx().currentTime;if(p.k==='bird')tweet(t);else if(p.k==='mouse')squeak(t);tvSnd=2.5+Math.random()*3;}
+  pBg();
+  if(p.k==='laser'){const g=tg.createRadialGradient(p.x,p.y,2,p.x,p.y,26);g.addColorStop(0,'#fff');g.addColorStop(.25,'#ff2b2b');g.addColorStop(1,'rgba(255,0,0,0)');tg.fillStyle=g;tg.beginPath();tg.arc(p.x,p.y,26,0,7);tg.fill();}
+  else{tg.save();tg.translate(p.x,p.y);if(p.vx<0)tg.scale(-1,1);if(p.k==='bird'&&p.pause<=0)tg.rotate(Math.sin(p.ph*8)*.12);tg.font='64px serif';tg.textAlign='center';tg.textBaseline='middle';tg.fillText(EM[p.k],0,0);tg.restore();}
+  parts=parts.filter(q=>(q.l-=dt)>0);parts.forEach(q=>{q.x+=q.vx*dt;q.y+=q.vy*dt;tg.globalAlpha=Math.max(0,q.l*2);tg.fillStyle=q.c;tg.beginPath();tg.arc(q.x,q.y,q.r,0,7);tg.fill();});tg.globalAlpha=1;
+  requestAnimationFrame(tvStep);
+}
+function burst(x,y,c){for(let i=0;i<14;i++)parts.push({x,y,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,l:.5,r:3+Math.random()*4,c});}
+tv.addEventListener('pointerdown',e=>{if(!tvRun||!prey)return;const r=tv.getBoundingClientRect(),x=(e.clientX-r.left)*tv.width/r.width,y=(e.clientY-r.top)*tv.height/r.height;
+  burst(x,y,'#ffffffaa');if(Math.hypot(x-prey.x,y-prey.y)<70){score++;$('#score').textContent='Catches: '+score;burst(prey.x,prey.y,'#ffb347');const t=ctx().currentTime;if(prey.k==='mouse')squeak(t);else if(prey.k==='bird')tweet(t);else tone(t,500,200,.12,.25);spawn();logAdd('Cat TV','Catch #'+score+' ('+PN[prey.k]+')');}});
+$('#tvgo').onclick=()=>{if(tvRun){tvRun=false;$('#tvgo').textContent='▶ Start Cat TV';if(NA&&NA.keepScreenOn&&!W.running&&!ambOn)NA.keepScreenOn(false);return;}
+  ctx();tvRun=true;score=0;$('#score').textContent='Catches: 0';spawn();$('#tvgo').textContent='⏹ Stop Cat TV';tvT=performance.now();requestAnimationFrame(tvStep);
+  if(NA&&NA.keepScreenOn)NA.keepScreenOn(true);stimulus('tv:'+preyKind,'Cat TV: '+PN[preyKind]);};
+pBg();tg.fillStyle='#ffffff99';tg.font='28px sans-serif';tg.textAlign='center';tg.fillText('Cat TV',tv.width/2,tv.height/2);
+
+/* ---------- calm room ---------- */
+let ambOn=null,ambNodes=[],ambTimers=[],ambEnd=0,ambTick=null;
+function stopAmb(){ambNodes.forEach(n=>{try{n.stop();}catch(e){}});ambNodes=[];ambTimers.forEach(t=>{clearInterval(t);clearTimeout(t);});ambTimers=[];clearInterval(ambTick);ambOn=null;
+  $$('#ambs button').forEach(b=>b.setAttribute('aria-pressed',false));$('#amsg').textContent='';if(NA&&NA.keepScreenOn&&!tvRun&&!W.running)NA.keepScreenOn(false);}
+function startAmb(kind){stopAmb();const a=ctx();ambOn=kind;
+  if(kind==='rain'||kind==='rainpurr'){const s=a.createBufferSource();s.buffer=noiseBuf(4,false);s.loop=true;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const g=a.createGain();g.gain.value=Math.max(.04,vol*.35);s.connect(hp).connect(lp).connect(g).connect(a.destination);s.start();ambNodes.push(s);}
+  if(kind==='birds'){const f=()=>{tweet(ctx().currentTime+.02);ambTimers.push(setTimeout(f,900+Math.random()*2600));};f();}
+  if(kind==='purr'||kind==='rainpurr'){const f=()=>purr(ctx().currentTime+.02,3.4);f();ambTimers.push(setInterval(f,3000));}
+  const m=+($('#tmr button[aria-pressed=true]').dataset.m);ambEnd=m?Date.now()+m*60000:0;
+  const upd=()=>{if(ambEnd&&Date.now()>=ambEnd){stopAmb();return;}$('#amsg').textContent=ambEnd?'Stops in '+Math.ceil((ambEnd-Date.now())/60000)+' min.':'Playing until you stop it.';};upd();ambTick=setInterval(upd,15000);
+  if(NA&&NA.keepScreenOn)NA.keepScreenOn(true);logAdd('Calm room',kind);}
+segs('tmr');
+$$('#ambs button').forEach(b=>b.onclick=()=>{if(ambOn===b.dataset.a){stopAmb();return;}startAmb(b.dataset.a);$$('#ambs button').forEach(x=>x.setAttribute('aria-pressed',x===b));stimulus('calm:'+b.dataset.a,'Calm room: '+b.textContent.replace(/[^\w ]/g,'').trim());});
+$('#dimgo').onclick=()=>{$('#dim').style.display='block';};$('#dim').onclick=()=>{$('#dim').style.display='none';};
+
+/* ---------- learn: decode + gestures ---------- */
+segs('lseg',b=>{$('#dec').hidden=b.dataset.s!=='dec';$('#ges').hidden=b.dataset.s!=='ges';});
 const MOODS={
- calm:{n:'Relaxed and content',do:['Slow-blink and keep your voice low','Let it rest. Skip petting unless it asks','Stay nearby; no sudden moves'],snd:'purr',no:'Waking it or picking it up.'},
+ calm:{n:'Relaxed and content',do:['Slow-blink and keep your voice low','Let him rest','Stay nearby; no sudden moves'],snd:'purr',no:'Waking him or picking him up.'},
  friendly:{n:'Friendly, greeting you',do:['Slow-blink back','Offer a finger at nose height','Say hi softly'],snd:'mrrp',no:'Staring or grabbing.'},
- play:{n:'Playful or in hunting mode',do:['Bring out a wand toy and let it "catch" prey','Use short chirps','Keep sessions to 5 to 10 minutes'],snd:'chirp',no:'Using hands or feet as prey.'},
+ play:{n:'Playful or in hunting mode',do:['Bring out a wand toy or Cat TV','Use short chirps','Keep sessions to 5 to 10 minutes'],snd:'chirp',no:'Using hands or feet as prey.'},
  want:{n:'Wants something (food, attention, a door)',do:['Check the bowl, litter box, water and doors','Answer with a soft meow','Keep feeding times steady'],snd:'meow',no:'Shouting back or rewarding nonstop yowling.'},
- anxious:{n:'Stressed or unsure',do:['Give space; look away and keep still','Lower your voice, dim noise','Make sure it has a hiding spot'],snd:null,no:'Approaching, petting, loud sounds.'},
- fear:{n:'Scared and defensive',do:['Back off calmly and let it retreat','Stay quiet; no sounds or eye contact','Remove the trigger if you can'],snd:null,no:'Reaching in, cornering, or "comforting" it by touch.'},
- angry:{n:'Irritated or overstimulated',do:['Stop touching and walk away calmly','Give it time before trying again'],snd:null,no:'Continuing to pet. Watch for a swat or bite.'}
+ anxious:{n:'Stressed or unsure',do:['Give space; look away and keep still','Lower your voice, reduce noise','Make sure he has a hiding spot','Calm room (Play tab) can help'],snd:null,no:'Approaching, petting, loud sounds.'},
+ fear:{n:'Scared and defensive',do:['Back off calmly and let him retreat','Stay quiet; no sounds or eye contact','Remove the trigger if you can'],snd:null,no:'Reaching in, cornering, or "comforting" him by touch.'},
+ angry:{n:'Irritated or overstimulated',do:['Stop touching and walk away calmly','Give him time before trying again'],snd:null,no:'Continuing to pet. Watch for a swat or bite.'}
 };
 const GROUPS=[
  ['Tail',[['Up, curved tip',{friendly:3,calm:1}],['Up and puffed',{fear:2,angry:2}],['Low or tucked',{fear:3,anxious:1}],['Tip twitching',{play:1,anxious:1}],['Slow sway',{play:1}],['Wrapped around you',{friendly:2}],['Lashing or thumping',{angry:3}]]],
@@ -220,84 +488,19 @@ const GROUPS=[
 ];
 const sel=new Set();
 $('#groups').innerHTML=GROUPS.map((g,gi)=>`<div class="card"><b>${g[0]}</b><div class="opt" style="margin-top:8px">${g[1].map((o,oi)=>`<button data-k="${gi}-${oi}" aria-pressed="false">${o[0]}</button>`).join('')}</div></div>`).join('');
-function render(){
-  const sc={};sel.forEach(k=>{const[g,o]=k.split('-');const w=GROUPS[g][1][o][1];for(const m in w)sc[m]=(sc[m]||0)+w[m];});
-  const r=$('#result'),tot=Object.values(sc).reduce((a,b)=>a+b,0);
-  if(!tot){r.hidden=true;return;}
-  const top=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,3),M=MOODS[top[0][0]];
-  r.hidden=false;
-  r.innerHTML=`<span class="pill">Best read</span><h3>${M.n}</h3>`+
-   top.map(([m,v])=>`<div style="font-size:13px;color:var(--mut)">${MOODS[m].n}</div><div class="bar"><i style="width:${Math.round(100*v/top[0][1])}%"></i></div>`).join('')+
-   `<b>Your reply</b><ul>${M.do.map(x=>`<li>${x}</li>`).join('')}</ul>`+
-   (M.snd?`<button class="go" id="rplay">▶ Play: ${SOUNDS[M.snd].n}</button>`:`<p class="sub">Best reply is silence and space.</p>`)+
+function render(){const sc={};sel.forEach(k=>{const[g,o]=k.split('-');const w=GROUPS[g][1][o][1];for(const m in w)sc[m]=(sc[m]||0)+w[m];});
+  const r=$('#result'),tot=Object.values(sc).reduce((a,b)=>a+b,0);if(!tot){r.hidden=true;return;}
+  const top=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,3),M=MOODS[top[0][0]];r.hidden=false;
+  r.innerHTML=`<span class="pill">Best read</span><h3>${M.n}</h3>`+top.map(([m,v])=>`<div style="font-size:13px;color:var(--mut)">${MOODS[m].n}</div><div class="bar"><i style="width:${Math.round(100*v/top[0][1])}%"></i></div>`).join('')+
+   `<b>Your reply</b><ul>${M.do.map(x=>`<li>${x}</li>`).join('')}</ul>`+(M.snd?`<button class="go" id="rplay">▶ Play: ${SOUNDS[M.snd].n}</button>`:`<p class="sub">Best reply is silence and space.</p>`)+
    `<p class="sub"><b>Avoid:</b> ${M.no}</p><p class="sub">If a behavior is new, sudden or lasts more than a day or two (hiding, crying at the litter box, not eating), see a vet.</p>`;
-  const b=$('#rplay');if(b)b.onclick=()=>playSound(M.snd);
-}
+  const b=$('#rplay');if(b)b.onclick=()=>playSound(M.snd);}
 $$('#groups [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,on=!sel.has(k);on?sel.add(k):sel.delete(k);b.setAttribute('aria-pressed',on);render();});
 $('#clear').onclick=()=>{sel.clear();$$('#groups [data-k]').forEach(b=>b.setAttribute('aria-pressed',false));render();};
-
-/* ---------- listen ---------- */
-let stream=null,an=null,timer=null,src=null;
-const ev=[];
-function pitchOf(buf,sr){
-  let r0=0;for(let i=0;i<buf.length;i++)r0+=buf[i]*buf[i];
-  if(r0/buf.length<1e-5)return null;
-  const lmin=Math.floor(sr/1500),lmax=Math.floor(sr/150);let best=0,bl=0;
-  for(let l=lmin;l<=lmax;l++){let s=0;for(let i=0;i<buf.length-l;i++)s+=buf[i]*buf[i+l];s/=r0;if(s>best){best=s;bl=l;}}
-  return best>.45?{f:sr/bl,c:best}:null;
-}
-const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0;};
-function classify(e){
-  const {dur,p,slope,cent,peak}=e;let t,m,reply;
-  if(cent<420&&dur>1.2&&(!p||e.pr<.3)){t='Purr';m='Calm and content (cats also purr to self-soothe when stressed).';reply=null;}
-  else if(dur<.45&&slope>.06){t='Chirp or trill';m='Friendly greeting or a "follow me" call.';reply='mrrp';}
-  else if(dur>=1.4&&p<520){t='Long low yowl';m='Demanding, lonely or distressed. Check food, water, litter and doors. If it is new or constant, call a vet.';reply=null;}
-  else if(p>=800&&dur<1){t='High, kitten-like mew';m='Asking for care or attention.';reply='mew';}
-  else if(slope<-.1){t='Falling meow';m='A request or mild complaint: food, a door, attention.';reply='meow';}
-  else if(slope>.1){t='Rising meow';m='A greeting or a "hey?" question.';reply='mrrp';}
-  else{t='Plain meow';m='Attention or hello. Cats mainly meow at people.';reply='meow';}
-  if(peak>.35&&t!=='Purr')m+=' It was loud, so your cat means it.';
-  return {t,m,reply};
-}
-function addEvent(e){
-  const c=classify(e);ev.unshift({...e,...c});
-  $('#events').innerHTML=ev.slice(0,8).map((x,i)=>`<div class="ev"><b>${x.t} <span class="pill">rough guess</span></b><small>${x.dur.toFixed(1)} s${x.p?`, about ${Math.round(x.p)} Hz`:''}</small><div>${x.m}</div>${x.reply?`<button class="go" data-r="${x.reply}" style="margin-top:6px">▶ Reply: ${SOUNDS[x.reply].n}</button>`:''}</div>`).join('');
-  $$('#events [data-r]').forEach(b=>b.onclick=()=>playSound(b.dataset.r));
-}
-function stopListen(){clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#lgo').textContent='🎙️ Start listening';$('#lmsg').textContent='Not listening.';$('#lvl').style.width='0';}
-$('#lgo').onclick=async()=>{
-  if(timer){stopListen();return;}
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-  }catch(err){
-    $('#lmsg').textContent='The microphone is blocked here . Allow the microphone for Cat Talk in your phone settings and try again.';return;
-  }
-  const a=ctx();src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;src.connect(an);
-  const td=new Float32Array(2048),fd=new Uint8Array(an.frequencyBinCount),sr=a.sampleRate;
-  let floor=.01,cur=null,quiet=0;
-  $('#lgo').textContent='⏹ Stop listening';$('#lmsg').textContent='Listening… keep it quiet and put the phone near your cat.';
-  timer=setInterval(()=>{
-    an.getFloatTimeDomainData(td);an.getByteFrequencyData(fd);
-    let s=0,pk=0;for(const v of td){s+=v*v;if(Math.abs(v)>pk)pk=Math.abs(v);}const rms=Math.sqrt(s/td.length);
-    $('#lvl').style.width=Math.min(100,rms*600)+'%';
-    const thr=Math.max(.02,floor*3);
-    if(rms>thr){
-      if(!cur)cur={t0:performance.now(),ps:[],pc:[],cs:[],peak:0};
-      quiet=0;cur.peak=Math.max(cur.peak,pk);
-      const p=pitchOf(td,sr);if(p){cur.ps.push(p.f);cur.pc.push(p.c);}
-      let n=0,d=0;for(let i=1;i<fd.length;i++){n+=i*fd[i];d+=fd[i];}cur.cs.push(d?n/d*sr/2048:0);
-    }else{
-      floor=.97*floor+.03*rms;
-      if(cur){quiet++;if(quiet>8){
-        const dur=(performance.now()-cur.t0)/1000-.25;
-        if(dur>.12){
-          const k=Math.max(2,Math.floor(cur.ps.length/3)),a1=med(cur.ps.slice(0,k)),a2=med(cur.ps.slice(-k));
-          addEvent({dur,p:med(cur.ps),pr:cur.ps.length/Math.max(1,cur.cs.length),slope:cur.ps.length>3&&a1?(a2-a1)/a1:0,cent:med(cur.cs),peak:cur.peak});
-        }
-        cur=null;quiet=0;}}
-    }
-  },30);
-};
+const GEST=[['😌','Slow blink','Look softly, close your eyes for about 2 seconds, open slowly.','Cat version of a smile: "I trust you." Cats often blink back.'],['☝️','Finger nose-greeting','Hold one finger out at nose height, a few inches away. Let him come to you.','Mimics a cat nose-touch. A sniff or head bump means hello.'],['🙈','Look away','Soften your gaze and glance to the side or at the floor.','Staring is a challenge in cat language. Looking away says "no threat".'],['🧎','Get low and sideways','Sit or crouch, turn your body slightly to the side, stay small.','Less looming, more inviting. Good for shy or new cats.'],['🤲','Back-of-hand offer','Rest a loose hand low and still. Don\'t reach for the head.','Gives him control of the contact.'],['🫳','Cheek and chin scratch','Scratch under the chin, cheeks and base of ears. Stop if the tail lashes or skin ripples.','These are the places cats groom each other.'],['🎣','Wand-toy hunt','Move the toy away from him like prey: slow, stop, dart, then let him catch it.','Play is how cats bond and burn off energy. Use toys, not hands.']];
+$('#gcards').innerHTML=GEST.map(g=>`<div class="card g"><h3>${g[0]} ${g[1]}</h3><p>${g[2]}</p><p class="m">${g[3]}</p></div>`).join('')+`<div class="card g avoid"><h3>🚫 Don't do these</h3><p>Stare at him; loom over him or grab him from above; touch the belly uninvited (rolling over often means trust, not "pet me"); shout or hiss; hold a cat that is struggling.</p></div>`;
+let blinking=false;$('#blinkGo').onclick=()=>{if(blinking)return;blinking=true;const m=$('#blinkMsg'),lid=$('#lid');
+  [[0,'Look at your cat softly.',()=>lid.classList.remove('shut')],[2500,'Close your eyes slowly…',()=>lid.classList.add('shut')],[4300,'Hold. Count to two.',()=>{}],[6300,'Open slowly…',()=>lid.classList.remove('shut')],[8300,'Now look away gently. Watch for a blink back.',()=>{}],[11500,'Done. Try again in a minute.',()=>{blinking=false;}]].forEach(([t,msg,fn])=>setTimeout(()=>{m.textContent=msg;fn();},t));};
 </script>
 </body>
 </html>
