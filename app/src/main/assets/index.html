@@ -3,88 +3,118 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Cat Talk 2.1</title>
-<meta name="claude:search" content="Cat Talk 2.1 is a cat communication app: speak a phrase and hear it as a cat call, point the live camera at your cat to read what it seems to want, listen to meows, play Cat TV prey games, run a calm-room soundscape, and keep a diary of what the cat likes. Warm dark theme, large buttons, mobile first.">
+<title>Cat Talk 2.2</title>
+<meta name="claude:search" content="Cat Talk 2.2: two-way chat with your cat. Live camera reads what he wants, his sounds are decoded, and what you say is played to him as a cat call. Four themes: Amber, Neon, Clean and Robot white.">
+<script>try{var _t=JSON.parse(localStorage.getItem("ct_theme"));document.documentElement.dataset.theme=_t||"neon"}catch(e){document.documentElement.dataset.theme="neon"}</script>
 <style>
-:root{--bg:#17130f;--card:#241d17;--card2:#2e251d;--ink:#f6ece0;--mut:#b5a594;--acc:#ffb347;--acc2:#ff7a59;--ok:#8fd694;--bad:#ff8a80;--line:#3a2f25}
+:root,html[data-theme=amber]{--bg:#17130f;--card:#241d17;--card2:#2e251d;--ink:#f6ece0;--mut:#b5a594;--acc:#ffb347;--acc2:#ff7a59;--ok:#8fd694;--bad:#ff8a80;--line:#3a2f25;--ainK:#1b1208;--r:16px;--sh:none;--bgi:radial-gradient(circle at 15% 0,rgba(255,179,71,.12),transparent 45%),radial-gradient(circle at 100% 40%,rgba(255,122,89,.08),transparent 45%);--nav:rgba(36,29,23,.96);--navh:72px;--dockh:172px}
+html[data-theme=neon]{--bg:#070b1f;--card:rgba(10,22,52,.78);--card2:#0e1d40;--ink:#e6f6ff;--mut:#8fb7cc;--acc:#00e5ff;--acc2:#ff2bd6;--ok:#5cf2b0;--bad:#ff6b8b;--line:rgba(0,229,255,.32);--ainK:#021016;--r:20px;--sh:0 0 24px rgba(0,229,255,.14);--bgi:linear-gradient(rgba(0,229,255,.06) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(0,229,255,.06) 1px,transparent 1px) 0 0/44px 44px,radial-gradient(circle at 100% 0,rgba(0,229,255,.22),transparent 50%),radial-gradient(circle at 0 100%,rgba(255,43,214,.2),transparent 50%);--nav:rgba(5,10,30,.94)}
+html[data-theme=clean]{--bg:#f4f2fb;--card:rgba(255,255,255,.8);--card2:#ece8fa;--ink:#1b1633;--mut:#6b6490;--acc:#6a4bff;--acc2:#9a7bff;--ok:#1fa888;--bad:#d6455d;--line:#e4def5;--ainK:#fff;--r:26px;--sh:0 14px 40px rgba(90,60,190,.12);--bgi:radial-gradient(circle at 0 0,#d6c9ff,transparent 45%),radial-gradient(circle at 100% 45%,#b8f3e8,transparent 45%),radial-gradient(circle at 0 100%,#ffdccd,transparent 45%);--nav:rgba(255,255,255,.92)}
+html[data-theme=robot]{--bg:#e9eef5;--card:#fff;--card2:#eef2f8;--ink:#1a2230;--mut:#5b6b85;--acc:#0a84ff;--acc2:#0a63e0;--ok:#12a36a;--bad:#e5484d;--line:#dbe3ee;--ainK:#fff;--r:22px;--sh:0 10px 28px rgba(40,70,120,.14),inset 0 -3px 0 #dfe6f0;--bgi:radial-gradient(rgba(60,90,140,.14) 1.5px,transparent 1.5px) 0 0/28px 28px;--nav:rgba(255,255,255,.95)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
-.wrap{max-width:620px;margin:0 auto;padding:16px}
-h1{font-size:24px;margin:4px 0 2px}h2{font-size:18px;margin:18px 0 8px}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);background-image:var(--bgi);background-attachment:fixed;color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:98px;min-height:100vh}
+body.chat{padding-bottom:0;overflow:hidden}
+.wrap{max-width:620px;margin:0 auto;padding:12px 16px 16px}
+h2{font-size:18px;margin:18px 0 8px}
 .sub{color:var(--mut);font-size:14px;margin:0 0 12px}
 button,input{font:inherit;color:inherit}button{cursor:pointer}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:5}
-.tabs button{flex:1;padding:8px 2px 10px;background:none;border:0;font-size:11px;color:var(--mut)}
-.tabs button span{display:block;font-size:21px}
-.tabs button[aria-selected=true]{color:var(--acc);font-weight:600}
+.top{display:flex;align-items:center;justify-content:space-between;height:44px;margin-bottom:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.5px}
+.brand svg{width:34px;height:34px}.brand .pill{font-weight:500}
+.sw{display:flex;gap:10px}
+.sw button{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--c);padding:0;box-shadow:0 0 0 2px transparent}
+.sw button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 0 0 3px var(--bg)}
+.tabs{position:fixed;left:10px;right:10px;bottom:8px;max-width:600px;margin:0 auto;display:flex;gap:2px;padding:6px;background:var(--nav);border:1px solid var(--line);border-radius:28px;box-shadow:var(--sh),0 10px 30px rgba(0,0,0,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:7}
+.tabs button{flex:1;padding:7px 2px 6px;background:none;border:0;font-size:11px;color:var(--mut);border-radius:22px}
+.tabs button svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;display:block;margin:0 auto 2px}
+.tabs button[aria-selected=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);font-weight:600}
 .panel{display:none}.panel.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin:10px 0;box-shadow:var(--sh)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .seg{display:flex;gap:6px;margin:6px 0}
-.seg button{flex:1;padding:8px 4px;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
-.seg button[aria-pressed=true]{background:var(--acc);color:#1b1208;border-color:var(--acc);font-weight:600}
+.seg button{flex:1;padding:8px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2)}
+.seg button[aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);border-color:transparent;font-weight:600}
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--card2);font-size:12px;color:var(--mut)}
-.go{padding:10px 14px;border-radius:12px;border:0;background:var(--acc);color:#1b1208;font-weight:600}
+.go{padding:10px 14px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);font-weight:600}
 .go.alt{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
 .bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
-#fb{position:fixed;left:8px;right:8px;bottom:74px;z-index:6;background:var(--card2);border:1px solid var(--acc);border-radius:14px;padding:10px;display:none;max-width:604px;margin:0 auto}
+#fb{position:fixed;left:8px;right:8px;bottom:84px;z-index:8;background:var(--card2);border:1px solid var(--acc);border-radius:16px;padding:10px;display:none;max-width:604px;margin:0 auto;box-shadow:var(--sh),0 10px 30px rgba(0,0,0,.2)}
+body.chat #fb{bottom:calc(var(--navh) + var(--dockh) + 6px)}
 #fb .row{margin-top:6px}#fb button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
+/* chat */
+#talk.on{display:flex;flex-direction:column;height:calc(100vh - 62px - var(--navh) - var(--dockh) - 8px);height:calc(100dvh - 62px - var(--navh) - var(--dockh) - 8px)}
+.camwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:#000;flex:none}
+#cv{width:100%;height:22vh;min-height:130px;max-height:260px;object-fit:cover;display:block}
+.camwrap #wstat{position:absolute;left:8px;top:8px;right:56px}
+.camwrap #wstat .pill{background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(6px)}
+.camwrap .flip{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px}
+.camwrap.live::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 18px var(--acc);animation:scanl 3.2s linear infinite}
+@keyframes scanl{from{transform:translateY(0)}to{transform:translateY(22vh)}}
+.chip{display:inline-block;margin:0 6px 4px 0}
+.want{margin:8px 0 0;padding:8px 14px;flex:none}
+.want .lab{font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
+.want h3{margin:0;font-size:16px}.want p{margin:2px 0 0;font-size:13px;color:var(--mut)}
+#conv{flex:1;min-height:70px;overflow-y:auto;-webkit-mask-image:linear-gradient(transparent,#000 14px);mask-image:linear-gradient(transparent,#000 14px);display:flex;flex-direction:column;gap:8px;padding:10px 2px 4px}
+.msg{max-width:88%;padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);align-self:flex-start}
+.msg.you{align-self:flex-end;border-radius:18px 18px 6px 18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);border-color:transparent}
+.msg small{display:block;font-size:10px;letter-spacing:.16em;opacity:.7;text-transform:uppercase}
+.msg b{display:block;font-size:16px}.msg p{margin:3px 0 0;font-size:13px;opacity:.85}
+.msg.sys{align-self:center;background:none;border:0;box-shadow:none;color:var(--mut);font-size:13px;text-align:center;padding:4px 8px}
+.msg .go{margin-top:8px;padding:7px 12px;font-size:13px}
+.fbmsg{max-width:96%;align-self:stretch}.fbmsg .row{flex-wrap:nowrap;margin-top:6px}.fbmsg button{flex:1;padding:7px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:13px}
+#dock{position:fixed;left:10px;right:10px;bottom:var(--navh);max-width:600px;margin:0 auto;padding:8px 10px 10px;background:var(--nav);border:1px solid var(--line);border-radius:28px;box-shadow:var(--sh),0 10px 30px rgba(0,0,0,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:6;display:none}
+body.chat #dock{display:block}
+.lvlb{height:3px;border-radius:2px;background:var(--card2);overflow:hidden}.lvlb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+#hint{font-size:12px;color:var(--mut);text-align:center;margin:3px 0 5px;min-height:17px}
+.irow{display:flex;gap:8px}.irow input{flex:1;min-width:0;padding:9px 14px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--ink)}
+.irow .go{padding:8px 16px;border-radius:99px}
+.crow{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.cb{display:flex;flex-direction:column;align-items:center;gap:2px;width:56px;background:none;border:0;color:var(--mut);font-size:10px;letter-spacing:.04em}
+.cb i{width:42px;height:42px;border-radius:14px;border:1px solid var(--line);background:var(--card2);display:grid;place-items:center;font-style:normal;font-weight:700;font-size:14px;color:var(--ink)}
+.cb svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cb.on i{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);border-color:transparent}.cb.on{color:var(--ink)}
+.orbw{position:relative;width:76px;height:76px}
+#orb{position:absolute;inset:0;border-radius:50%;border:0;background:radial-gradient(circle at 35% 28%,#fff8,transparent 40%),linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 10px 30px rgba(0,0,0,.28);display:grid;place-items:center;color:var(--ainK)}
+#orb svg{width:34px;height:34px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.orbw::before,.orbw::after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid var(--acc);opacity:0;pointer-events:none}
+#orb.on~.r1,.orbw .r1{display:none}
+.orbw.on::before{animation:ringo 1.8s ease-out infinite}.orbw.on::after{animation:ringo 1.8s ease-out .9s infinite}
+@keyframes ringo{from{transform:scale(1);opacity:.7}to{transform:scale(1.7);opacity:0}}
 </style>
 </head>
 <body>
 <div class="wrap">
-<h1>🐱 Cat Talk <span class="pill">2.1</span></h1>
-<p class="sub">Uses sounds and body language cats really use. It's a guide, not a word-for-word translator: cats have no human-style language.</p>
+<header class="top">
+<div class="brand"><svg viewBox="0 0 96 96" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--acc)"/><stop offset="1" stop-color="var(--acc2)"/></linearGradient></defs><path d="M20 56 20 18 42 34Q48 33 54 34L76 18 76 56Q76 80 48 80 20 80 20 56Z" fill="url(#lg)" stroke="url(#lg)" stroke-width="6" stroke-linejoin="round"/><ellipse cx="37" cy="55" rx="5" ry="7" fill="var(--bg)"/><ellipse cx="59" cy="55" rx="5" ry="7" fill="var(--bg)"/></svg>Cat Talk</div>
+<div class="sw" id="themes" role="group" aria-label="Theme">
+<button data-th="amber" aria-label="Amber theme" title="Amber" aria-pressed="false" style="--c:linear-gradient(135deg,#ffb347,#ff7a59)"></button>
+<button data-th="neon" aria-label="Neon theme" title="Neon" aria-pressed="false" style="--c:linear-gradient(135deg,#00e5ff,#ff2bd6)"></button>
+<button data-th="clean" aria-label="Clean theme" title="Clean" aria-pressed="false" style="--c:linear-gradient(135deg,#d6c9ff,#6a4bff)"></button>
+<button data-th="robot" aria-label="Robot white theme" title="Robot white" aria-pressed="false" style="--c:linear-gradient(135deg,#ffffff,#9fb4d0)"></button>
+</div>
+</header>
 
-<!-- ============ TALK ============ -->
+<!-- ============ CHAT ============ -->
 <section id="talk" class="panel on">
+<div class="camwrap" id="camwrap"><canvas id="cv" width="640" height="360"></canvas><div id="wstat"></div><button class="flip" id="wflip" aria-label="Flip camera">&#x21BB;</button></div>
+<div id="wwant" class="card want"><span class="lab">He wants</span><h3>Camera is off</h3><p>Turn it on to read what he is doing.</p></div>
+<div id="conv" aria-live="polite"></div>
+</section>
+
+<!-- ============ SOUNDS ============ -->
+<section id="snd" class="panel">
 <style>
-.snd{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
+.snd{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:8px 0;box-shadow:var(--sh)}
 .snd .ic{font-size:30px;width:56px;height:56px;border-radius:14px;background:var(--card2);display:grid;place-items:center}
 .snd b{display:block}.snd small{color:var(--mut)}
-.snd.play{border-color:var(--acc);box-shadow:0 0 0 2px rgba(255,179,71,.3)}
-#vtext{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
-#vout{margin-top:8px}
+.snd.play{border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 </style>
-<h2>Say it, he hears it</h2>
-<div class="card">
-<p class="sub" style="margin-bottom:6px">Speak naturally, for example "come, I give you some food". It is turned into the cat call for that meaning and played.</p>
-<div class="seg" id="vlang"><button data-l="en-US" aria-pressed="true">English</button><button data-l="fil-PH" aria-pressed="false">Filipino</button><button data-l="ar-AE" aria-pressed="false">Arabic</button></div>
-<button id="vgo" class="go" style="width:100%;padding:14px">🎤 Tap and speak</button>
-<p class="sub" style="margin:10px 0 4px">or type it:</p>
-<div class="row"><input id="vtext" placeholder="come, I give you some food" style="flex:1"><button id="vsend" class="go">Go</button></div>
-<div id="vout"></div>
-</div>
 <h2>Cat sounds</h2>
+<p class="sub">Uses sounds and body language cats really use. It's a guide, not a word-for-word translator: cats have no human-style language.</p>
 <div class="seg" id="vol" role="group" aria-label="Volume"><button data-v="0.25" aria-pressed="false">Quiet</button><button data-v="0.5" aria-pressed="true">Normal</button><button data-v="0.9" aria-pressed="false">Loud</button></div>
 <div id="sounds"></div>
-</section>
-
-<!-- ============ WATCH ============ -->
-<section id="watch" class="panel">
-<style>
-#cv{width:100%;border-radius:16px;background:#000;display:block;aspect-ratio:4/3}
-.chip{display:inline-block;margin:4px 6px 0 0}
-.want h3{margin:0 0 4px}.want p{margin:4px 0}
-</style>
-<h2>Live camera</h2>
-<p class="sub">Point the camera at your cat. It finds him, tracks movement, and combines it with his voice to estimate what he wants.</p>
-<div class="card" style="padding:8px">
-<canvas id="cv" width="640" height="480"></canvas>
-<div id="wstat" style="margin-top:6px"></div>
-<div class="row" style="margin-top:8px"><button id="wgo" class="go" style="flex:2">📷 Start camera</button><button id="wflip" class="go alt" style="flex:1">🔄 Flip</button></div>
-</div>
-<div id="wwant" class="card want"><span class="sub">Start the camera to see a reading.</span></div>
-</section>
-
-<!-- ============ LISTEN ============ -->
-<section id="lis" class="panel">
-<style>.meter{height:14px;border-radius:9px;background:var(--card2);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok)}.ev{border-top:1px solid var(--line);padding:10px 0}.ev:first-child{border-top:0}.ev small{color:var(--mut)}</style>
-<h2>Listen to your cat</h2>
-<p class="sub">Measures each meow (length, pitch, rise or fall) and gives a rough guess. Nothing is recorded or uploaded.</p>
-<div class="card"><button id="lgo" class="go" style="width:100%">🎙️ Start listening</button><div class="meter" style="margin-top:12px"><i id="lvl"></i></div><p id="lmsg" class="sub" style="margin-top:8px">Not listening.</p></div>
-<div class="card" id="events"><span class="sub">Heard sounds will appear here.</span></div>
 </section>
 
 <!-- ============ PLAY ============ -->
@@ -92,7 +122,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 <style>
 #tv{width:100%;border-radius:16px;display:block;touch-action:none;aspect-ratio:4/3;background:#10202a}
 .amb{display:grid;grid-template-columns:1fr 1fr;gap:8px}.amb button{padding:14px 8px;border-radius:14px;border:1px solid var(--line);background:var(--card2);font-size:15px}
-.amb button[aria-pressed=true]{background:var(--acc);color:#1b1208;font-weight:600}
+.amb button[aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);font-weight:600}
 #dim{position:fixed;inset:0;background:#000;opacity:.94;z-index:20;display:none;color:#555;text-align:center;padding-top:45vh}
 </style>
 <div class="seg" id="pseg"><button data-p="tvp" aria-pressed="true">📺 Cat TV</button><button data-p="calm" aria-pressed="false">🌧️ Calm room</button></div>
@@ -118,7 +148,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 <style>
 .opt{display:flex;flex-wrap:wrap;gap:6px}
 .opt button{padding:7px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-size:14px}
-.opt button[aria-pressed=true]{background:var(--acc);color:#1b1208;border-color:var(--acc);font-weight:600}
+.opt button[aria-pressed=true]{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);border-color:var(--acc);font-weight:600}
 .res h3{margin:0 0 4px}.res ul{margin:6px 0;padding-left:18px}
 .eyebox{display:grid;place-items:center;padding:8px 0}
 .eye{position:relative;width:200px;height:96px;border-radius:50%;background:#f4efe6;overflow:hidden;border:3px solid #6b5a46}
@@ -156,13 +186,25 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 
 <div id="fb"></div>
 
+<div id="dock">
+<div class="lvlb"><i id="lvl"></i></div>
+<div id="hint">Tap the mic and speak. He hears it as a cat call.</div>
+<div class="irow"><input id="vtext" placeholder="or type: come, I give you some food" aria-label="Type a message"><button id="vsend" class="go" aria-label="Send">Send</button></div>
+<div class="crow">
+<button class="cb" id="lang" aria-label="Language"><i>EN</i>Language</button>
+<button class="cb" id="blis" aria-label="Listen to him" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg></i>Listen</button>
+<div class="orbw" id="orbw"><button id="orb" aria-label="Tap and speak"><svg viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button></div>
+<button class="cb" id="bcam" aria-label="Camera" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>Camera</button>
+<button class="cb" id="bauto" aria-label="Auto reply" aria-pressed="false"><i><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 12a8 8 0 0 1-14 5l-2-2M20 4v5h-5M4 20v-5h5"/></svg></i>Auto</button>
+</div>
+</div>
+
 <nav class="tabs" role="tablist">
-<button data-t="talk" aria-selected="true"><span>🗣️</span>Talk</button>
-<button data-t="watch" aria-selected="false"><span>📷</span>Watch</button>
-<button data-t="lis" aria-selected="false"><span>🎙️</span>Listen</button>
-<button data-t="play" aria-selected="false"><span>📺</span>Play</button>
-<button data-t="learn" aria-selected="false"><span>🧩</span>Learn</button>
-<button data-t="diary" aria-selected="false"><span>📒</span>Diary</button>
+<button data-t="talk" aria-selected="true"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z M8 9h8 M8 12h5"/></svg>Chat</button>
+<button data-t="snd" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 11v2"/></svg>Sounds</button>
+<button data-t="play" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 6h16v11H4z M8 21h8 M10 10l5 2.5-5 2.5z"/></svg>Play</button>
+<button data-t="learn" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z"/></svg>Learn</button>
+<button data-t="diary" aria-selected="false"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z M8 4v16 M11 9h5"/></svg>Diary</button>
 </nav>
 
 <script>
@@ -175,8 +217,24 @@ function store(k,v){try{if(v===undefined){return JSON.parse(localStorage.getItem
 function showTab(t){
   $$('.panel').forEach(p=>p.classList.toggle('on',p.id===t));
   $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
-  window.scrollTo(0,0);if(t==='diary')renderDiary();
+  document.body.classList.toggle('chat',t==='talk');
+  window.scrollTo(0,0);if(t==='diary')renderDiary();if(t==='talk'){const c=$('#conv');c.scrollTop=c.scrollHeight;}
 }
+/* ---------- theme ---------- */
+const THEMES=['amber','neon','clean','robot'];let ACC='#00e5ff';
+function applyTheme(t,save){if(!THEMES.includes(t))t='neon';document.documentElement.dataset.theme=t;if(save)store('ct_theme',t);
+  ACC=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#ffb347';
+  $$('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t));}
+$$('#themes button').forEach(b=>b.onclick=()=>applyTheme(b.dataset.th,true));
+/* ---------- chat log ---------- */
+function chat(who,title,sub,reply){
+  const c=$('#conv'),d=document.createElement('div');d.className='msg '+who;
+  if(who==='sys'){d.textContent=title;}
+  else{const l=document.createElement('small');l.textContent=who==='you'?'You':'Cat';d.appendChild(l);
+    const b=document.createElement('b');b.textContent=title;d.appendChild(b);
+    if(sub){const p=document.createElement('p');p.textContent=sub;d.appendChild(p);}
+    if(reply&&SOUNDS[reply]){const g=document.createElement('button');g.className='go';g.textContent='▶ Reply: '+SOUNDS[reply].n;g.onclick=()=>{playSound(reply);chat('you','Replied: '+SOUNDS[reply].n);};d.appendChild(g);}}
+  c.appendChild(d);while(c.children.length>40)c.firstChild.remove();c.scrollTop=c.scrollHeight;}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 function segs(id,cb){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb(b);});}
 
@@ -249,7 +307,7 @@ const SOUNDS={
  chatter:{ic:'🪟',n:'Hunting chatter',w:'The "ek-ek-ek" cats make at birds. Play cue.',f:chatter,d:800},
  purr:{ic:'💤',n:'Purr',w:'Calm and content. Skip it if he is stressed.',f:t=>purr(t),d:3300}
 };
-function playSound(id,log=true){const s=SOUNDS[id];try{s.f(ctx().currentTime+.03);}catch(e){return;}
+function playSound(id,log=true){const s=SOUNDS[id];try{s.f(ctx().currentTime+.03);}catch(e){return;}mute(s.d+900);
   const el=document.querySelector('[data-snd="'+id+'"]');if(el){el.classList.add('play');setTimeout(()=>el.classList.remove('play'),s.d);}
   if(log)stimulus('snd:'+id,s.n);}
 $('#sounds').innerHTML=Object.entries(SOUNDS).map(([id,s])=>`<button class="snd" data-snd="${id}"><span class="ic">${s.ic}</span><span><b>${s.n}</b><small>${s.w}</small></span></button>`).join('');
@@ -270,13 +328,22 @@ let armed=false;$('#clrlog').onclick=function(){if(!armed){armed=true;this.textC
 let pend=null,fbTimer=null;
 function rate(cat){if(!pend)return;const v=LIKES[pend.id]||(LIKES[pend.id]={n:0,pos:0,neu:0,neg:0,label:pend.label});
   if(pend.cat)v[pend.cat]--;else v.n++;v[cat]++;pend.cat=cat;store('ct_likes',LIKES);logAdd('Reaction',pend.label+': '+({pos:'liked',neu:'ignored',neg:'disliked'})[cat]+(pend.auto?' (camera)':' (you)'));}
-function showFb(msg){const f=$('#fb');f.style.display='block';f.innerHTML='<div></div><div class="row"><button data-r="pos">👍 Liked</button><button data-r="neu">😐 Ignored</button><button data-r="neg">👎 Didn\'t like</button></div>';f.firstChild.textContent=msg;
-  $$('#fb [data-r]').forEach(b=>b.onclick=()=>{if(pend){pend.auto=false;rate(b.dataset.r);}f.firstChild.textContent='Saved. Thanks!';setTimeout(()=>f.style.display='none',900);});
-  clearTimeout(fbTimer);fbTimer=setTimeout(()=>{f.style.display='none';},16000);}
+let FBEL=null;
+function showFb(msg){
+  const inChat=document.body.classList.contains('chat');
+  $('#fb').style.display='none';if(FBEL&&FBEL.classList.contains('fbmsg'))FBEL.remove();
+  let f;if(inChat){f=document.createElement('div');f.className='msg fbmsg';$('#conv').appendChild(f);}else{f=$('#fb');f.style.display='block';}
+  FBEL=f;f.innerHTML='<div></div><div class="row"><button data-r="pos">👍 Liked</button><button data-r="neu">😐 Ignored</button><button data-r="neg">👎 Didn\'t like</button></div>';f.firstChild.textContent=msg;
+  const gone=()=>{if(f.classList.contains('fbmsg'))f.remove();else f.style.display='none';};
+  f.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(pend){pend.auto=false;rate(b.dataset.r);}f.firstChild.textContent='Saved. Thanks!';setTimeout(gone,900);});
+  if(inChat)$('#conv').scrollTop=$('#conv').scrollHeight;
+  clearTimeout(fbTimer);fbTimer=setTimeout(gone,16000);}
 function stimulus(id,label){
   logAdd('Played',label);pend={id,label,t0:Date.now(),cat:null,auto:false};
   const mine=pend;showFb('How did he react to "'+label+'"?');
-  if(W.running){setTimeout(()=>{if(pend!==mine)return;const r=readReaction(mine.t0);if(r){mine.auto=true;rate(r.cat);$('#fb').firstChild.textContent='Camera read: '+r.text+'. Tap to correct.';}},9000);}
+  if(W.running||MIC.vd){setTimeout(()=>{if(pend!==mine)return;let r=W.running?readReaction(mine.t0):null;
+    if(!r&&VDW.last>mine.t0&&VDW.last<mine.t0+9000)r={cat:'pos',text:'he answered you'};
+    if(r){mine.auto=true;rate(r.cat);if(FBEL&&FBEL.firstChild)FBEL.firstChild.textContent='Read: '+r.text+'. Tap to correct.';chat('him','He reacted: '+r.text,'Read from the camera and microphone. Rate it if I got it wrong.');}},9000);}
 }
 function readReaction(t0){
   const b=W.buf.filter(s=>s.t>=t0-5000&&s.t<t0),a=W.buf.filter(s=>s.t>t0+500&&s.t<=t0+9000);
@@ -302,26 +369,35 @@ const INTENTS=[
 ];
 function intentOf(text){const s=' '+text.toLowerCase()+' ';for(const it of INTENTS){if(it.k.some(w=>s.includes(w.length<4&&/^[a-z]+$/.test(w)?' '+w+' ':w)))return it;}return null;}
 function convert(text){
-  text=(text||'').trim();if(!text)return;const it=intentOf(text),o=$('#vout');
+  text=(text||'').trim();if(!text)return;const it=intentOf(text);
   try{ctx();}catch(e){}
   const t=ctx().currentTime+.05;
-  if(it){it.play(t);o.innerHTML='<div class="card" style="margin:0"><small class="sub">You said</small><div id="said"></div><b>→ '+it.n+'</b><div class="sub">Played as the cat call for that meaning. Use the same call for the same thing and he will learn it.</div></div>';stimulus('voice:'+it.id,'Voice: '+it.n);}
-  else{meow(t);o.innerHTML='<div class="card" style="margin:0"><small class="sub">You said</small><div id="said"></div><b>→ Friendly meow</b><div class="sub">No special meaning found, so a friendly meow was played. Try words like food, come, play, love, sleep.</div></div>';stimulus('voice:hello','Voice: friendly meow');}
-  $('#said').textContent='“'+text+'”';
+  if(it){it.play(t);mute(it.d+900);chat('you','“'+text+'”','Sent to him as: '+it.n+'. Use the same call for the same thing and he will learn it.');stimulus('voice:'+it.id,'Voice: '+it.n);}
+  else{meow(t);mute(1800);chat('you','“'+text+'”','No special meaning found, so a friendly meow was sent. Try words like food, come, play, love, sleep.');stimulus('voice:hello','Voice: friendly meow');}
+  $('#vtext').value='';
 }
 $('#vsend').onclick=()=>convert($('#vtext').value);
 $('#vtext').addEventListener('keydown',e=>{if(e.key==='Enter')convert($('#vtext').value);});
-segs('vlang');
-let vlang='en-US',listeningV=false;
-window.onNativeSpeech=(txt,fin)=>{$('#vout').textContent='Heard: '+txt;if(fin){listeningV=false;$('#vgo').textContent='🎤 Tap and speak';convert(txt);}};
-window.onNativeSpeechState=s=>{if(s==='error'||s==='end'){if(listeningV){listeningV=false;$('#vgo').textContent='🎤 Tap and speak';if(s==='error')$('#vout').textContent='Could not hear you. Try again, or type it.';}}};
-$('#vgo').onclick=()=>{
-  const l=$('#vlang button[aria-pressed=true]').dataset.l;
-  if(NA&&NA.startSpeech){listeningV=true;$('#vgo').textContent='🎤 Listening… speak now';NA.startSpeech(l);return;}
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){$('#vout').textContent='Speech is not available here. Type it instead.';return;}
-  const r=new SR();r.lang=l;r.onresult=e=>convert(e.results[0][0].transcript);r.onerror=()=>{$('#vout').textContent='Could not hear you. Type it instead.';};r.onend=()=>{$('#vgo').textContent='🎤 Tap and speak';};
-  $('#vgo').textContent='🎤 Listening… speak now';try{r.start();}catch(e){}
+const HINT='Tap the mic and speak. He hears it as a cat call.';
+const LANGS=[['en-US','EN'],['fil-PH','FIL'],['ar-AE','AR']];let lang=store('ct_lang')||'en-US',speaking=false,speakTO=null;
+function setLang(){const l=LANGS.find(x=>x[0]===lang)||LANGS[0];$('#lang i').textContent=l[1];}
+$('#lang').onclick=()=>{const i=LANGS.findIndex(x=>x[0]===lang);lang=LANGS[(i+1)%LANGS.length][0];store('ct_lang',lang);setLang();};
+function endSpeak(txt,err){if(!speaking)return;speaking=false;clearTimeout(speakTO);$('#orbw').classList.remove('on');$('#hint').textContent=HINT;
+  if(txt)convert(txt);else if(err)chat('sys','Could not hear you. Try again, or type it.');
+  syncMic(300);}
+window.onNativeSpeech=(txt,fin)=>{if(!speaking)return;if(fin)endSpeak(txt);else $('#hint').textContent='Heard: '+txt;};
+window.onNativeSpeechState=st=>{if(st==='error')endSpeak(null,true);};
+$('#orb').onclick=()=>{
+  if(speaking)return;try{ctx();}catch(e){}
+  speaking=true;micRelease();$('#orbw').classList.add('on');$('#hint').textContent='Listening… speak now';
+  speakTO=setTimeout(()=>endSpeak(null,true),20000);
+  setTimeout(()=>{
+    if(NA&&NA.startSpeech){NA.startSpeech(lang);return;}
+    const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){endSpeak(null,false);chat('sys','Speech is not available here. Type it instead.');return;}
+    const r=new SR();r.lang=lang;r.onresult=e=>endSpeak(e.results[0][0].transcript);r.onerror=()=>endSpeak(null,true);r.onend=()=>endSpeak(null,false);
+    try{r.start();}catch(e){endSpeak(null,true);}
+  },250);
 };
 
 /* ---------- vocal detector (shared) ---------- */
@@ -345,6 +421,7 @@ function makeVD(stream,{onEvent,onLevel}){
   const td=new Float32Array(2048),fd=new Uint8Array(an.frequencyBinCount),sr=a.sampleRate;let floor=.01,cur=null,quiet=0;
   const timer=setInterval(()=>{
     an.getFloatTimeDomainData(td);an.getByteFrequencyData(fd);let s=0,pk=0;for(const v of td){s+=v*v;if(Math.abs(v)>pk)pk=Math.abs(v);}const rms=Math.sqrt(s/td.length);
+    if(isMuted()){cur=null;quiet=0;onLevel&&onLevel(0);return;}
     onLevel&&onLevel(rms);const thr=Math.max(.02,floor*3);
     if(rms>thr){if(!cur)cur={t0:performance.now(),ps:[],cs:[],peak:0};quiet=0;cur.peak=Math.max(cur.peak,pk);VDW.last=Date.now();
       const p=pitchOf(td,sr);if(p)cur.ps.push(p.f);let n=0,d=0;for(let i=1;i<fd.length;i++){n+=i*fd[i];d+=fd[i];}cur.cs.push(d?n/d*sr/2048:0);}
@@ -355,21 +432,30 @@ function makeVD(stream,{onEvent,onLevel}){
   },30);
   return{stop(){clearInterval(timer);try{src.disconnect();}catch(e){}}};
 }
-/* listen tab */
-let LS=null,LST=null;const EV=[];
-function stopListen(){if(LS){LS.stop();LS=null;}if(LST){LST.getTracks().forEach(t=>t.stop());LST=null;}$('#lgo').textContent='🎙️ Start listening';$('#lmsg').textContent='Not listening.';$('#lvl').style.width='0';}
-$('#lgo').onclick=async()=>{
-  if(LS){stopListen();return;}
-  try{LST=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
-  catch(e){$('#lmsg').textContent='Microphone blocked. Allow it for Cat Talk in your phone settings and try again.';return;}
-  $('#lgo').textContent='⏹ Stop listening';$('#lmsg').textContent='Listening… keep it quiet and put the phone near your cat.';
-  LS=makeVD(LST,{onLevel:r=>{$('#lvl').style.width=Math.min(100,r*600)+'%';},onEvent:e=>{const c=classify(e);EV.unshift({...e,...c});logAdd('Heard',c.t);
-    $('#events').innerHTML=EV.slice(0,8).map(x=>`<div class="ev"><b>${x.t} <span class="pill">rough guess</span></b><br><small>${x.dur.toFixed(1)} s${x.p?`, about ${Math.round(x.p)} Hz`:''}</small><div>${x.m}</div>${x.reply?`<button class="go" data-r="${x.reply}" style="margin-top:6px">▶ Reply: ${SOUNDS[x.reply].n}</button>`:''}</div>`).join('');
-    $$('#events [data-r]').forEach(b=>b.onclick=()=>playSound(b.dataset.r));}});
-};
+/* ---------- microphone (shared by Listen and Camera) ---------- */
+const MIC={as:null,vd:null,want:false};let LISTEN=false,autoReply=false,lastAuto=0,MUTE=0;
+const mute=ms=>{MUTE=Math.max(MUTE,Date.now()+ms);};
+const isMuted=()=>Date.now()<MUTE||!!ambOn||tvRun;
+function updUI(){$('#bcam').classList.toggle('on',W.running);$('#bcam').setAttribute('aria-pressed',W.running);
+  $('#blis').classList.toggle('on',MIC.want);$('#blis').setAttribute('aria-pressed',MIC.want);
+  $('#bauto').classList.toggle('on',autoReply);$('#bauto').setAttribute('aria-pressed',autoReply);}
+function micRelease(){if(MIC.vd){MIC.vd.stop();MIC.vd=null;}if(MIC.as){MIC.as.getTracks().forEach(t=>t.stop());MIC.as=null;}$('#lvl').style.width='0';}
+async function micStart(){if(MIC.vd||speaking)return;
+  try{MIC.as=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});}
+  catch(e){LISTEN=false;MIC.want=false;chat('sys','Microphone blocked. Allow it for Cat Talk in your phone settings and try again.');updUI();return;}
+  if(speaking||!(W.running||LISTEN)){MIC.as.getTracks().forEach(t=>t.stop());MIC.as=null;return;}
+  MIC.vd=makeVD(MIC.as,{onEvent:heard,onLevel:r=>{$('#lvl').style.width=Math.min(100,r*600)+'%';}});}
+function syncMic(delay){MIC.want=W.running||LISTEN;updUI();
+  if(MIC.want){if(!MIC.vd&&!speaking)setTimeout(micStart,delay||0);}else micRelease();}
+function heard(e){const c=classify(e);logAdd('Heard',c.t);
+  const cam=W.running&&W.last?' Camera sees: '+W.last.toLowerCase()+'.':'';
+  chat('him',c.t,c.m+cam+' (rough guess)',c.reply);
+  if(autoReply&&c.reply&&Date.now()-lastAuto>8000){lastAuto=Date.now();setTimeout(()=>{playSound(c.reply);chat('you','Auto-reply sent',SOUNDS[c.reply].n);},700);}}
+$('#blis').onclick=()=>{LISTEN=!LISTEN;if(LISTEN)chat('sys','Listening for him. Keep it quiet and put the phone near your cat.');syncMic();};
+$('#bauto').onclick=()=>{autoReply=!autoReply;chat('sys',autoReply?'Auto reply on: I will answer his calls with a matching cat sound.':'Auto reply off.');updUI();};
 
 /* ---------- watch (camera) ---------- */
-const W={running:false,stream:null,facing:'environment',model:null,modelState:'none',buf:[],box:null,miss:99,vd:null,as:null,busy:false,prev:null,timers:[]};
+const W={running:false,stream:null,facing:'environment',model:null,modelState:'none',buf:[],box:null,miss:99,vd:null,as:null,busy:false,prev:null,timers:[],last:null,lastChat:0};
 const SM=document.createElement('canvas');SM.width=64;SM.height=48;const sx=SM.getContext('2d',{willReadFrequently:true});
 const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
@@ -386,7 +472,8 @@ function stat(){
 function drawLoop(){
   if(!W.running)return;const c=$('#cv'),g=c.getContext('2d');
   if(vid.videoWidth){if(c.width!==vid.videoWidth){c.width=vid.videoWidth;c.height=vid.videoHeight;}g.drawImage(vid,0,0);
-    if(W.box&&W.miss<3){g.strokeStyle='#ffb347';g.lineWidth=Math.max(3,c.width/160);g.strokeRect(...W.box);}}
+    if(W.box&&W.miss<3){const[bx,by,bw,bh]=W.box,L=Math.min(bw,bh)*.22;g.strokeStyle=ACC;g.lineWidth=Math.max(4,c.width/140);g.lineCap='round';g.lineJoin='round';g.beginPath();
+      [[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(([x,y,dx,dy])=>{g.moveTo(x+dx*L,y);g.lineTo(x,y);g.lineTo(x,y+dy*L);});g.stroke();}}
   requestAnimationFrame(drawLoop);
 }
 async function detectLoop(){
@@ -427,23 +514,26 @@ function interpret(){
   else if(m10<.012&&asp>1.25){st='Resting';want='Comfortable and content. Wants to be left alone.';tip='Let him rest. A slow blink from a distance is fine.';}
   else if(m3<.025){st='Sitting alert, watching';want='Something has his attention: you, a window or a sound.';tip='Follow his gaze. Offer Cat TV if it is prey.';}
   else{st='Moving around';want='Awake and exploring.';tip='Watch for pacing or calling.';}
-  $('#wwant').innerHTML=`<span class="pill">Confidence: ${conf}</span><h3 style="margin-top:6px">${st}</h3><p><b>Seems to want:</b> ${want}</p><p class="sub">${tip}</p>`+(play?`<button class="go" id="wplay">▶ Reply: ${SOUNDS[play].n}</button>`:'');
-  const b=$('#wplay');if(b)b.onclick=()=>playSound(play);
-  if(W.last!==st){W.last=st;logAdd('Camera',st+' — '+want);}
+  $('#wwant').innerHTML='<span class="lab">Camera reads · '+conf+' confidence</span><h3></h3><p></p>';
+  $('#wwant h3').textContent=st;$('#wwant p').textContent=want;
+  if(W.last!==st){W.last=st;logAdd('Camera',st+' — '+want);
+    if(Date.now()-W.lastChat>6000){W.lastChat=Date.now();chat('him',st,want+' '+tip,play);}}
 }
 async function startWatch(){
   try{W.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:W.facing,width:{ideal:640},height:{ideal:480}},audio:false});}
-  catch(e){$('#wwant').innerHTML='<span class="sub">Camera blocked. Allow the camera for Cat Talk in your phone settings and try again.</span>';return;}
+  catch(e){chat('sys','Camera blocked. Allow the camera for Cat Talk in your phone settings and try again.');return;}
   vid.srcObject=W.stream;await vid.play().catch(()=>{});W.running=true;W.buf=[];W.prev=null;W.box=null;W.miss=99;
-  $('#wgo').textContent='⏹ Stop camera';
-  try{W.as=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});W.vd=makeVD(W.as,{onEvent:e=>{const c=classify(e);logAdd('Heard',c.t);}});}catch(e){}
+  $('#camwrap').classList.add('live');chat('sys','Camera on. Finding him… the cat finder needs internet the first time.');
   drawLoop();detectLoop();W.timers=[setInterval(sample,200),setInterval(interpret,1000)];loadModel();
-  if(NA&&NA.keepScreenOn)NA.keepScreenOn(true);
+  if(NA&&NA.keepScreenOn)NA.keepScreenOn(true);syncMic();
 }
 function stopWatch(){W.running=false;W.timers.forEach(clearInterval);W.timers=[];
-  if(W.stream)W.stream.getTracks().forEach(t=>t.stop());W.stream=null;if(W.vd)W.vd.stop();W.vd=null;if(W.as)W.as.getTracks().forEach(t=>t.stop());W.as=null;
-  $('#wgo').textContent='📷 Start camera';if(NA&&NA.keepScreenOn&&!tvRun&&!ambOn)NA.keepScreenOn(false);}
-$('#wgo').onclick=()=>W.running?stopWatch():startWatch();
+  if(W.stream)W.stream.getTracks().forEach(t=>t.stop());W.stream=null;W.last=null;
+  $('#camwrap').classList.remove('live');$('#wstat').innerHTML='';camIdle();syncMic();
+  $('#wwant').innerHTML='<span class="lab">He wants</span><h3>Camera is off</h3><p>Turn it on to read what he is doing.</p>';
+  if(NA&&NA.keepScreenOn&&!tvRun&&!ambOn)NA.keepScreenOn(false);}
+function camIdle(){const c=$('#cv'),g=c.getContext('2d');c.width=640;c.height=360;g.fillStyle='#0b0f1a';g.fillRect(0,0,640,360);g.fillStyle='rgba(255,255,255,.55)';g.font='24px system-ui,sans-serif';g.textAlign='center';g.fillText('Camera is off. Tap the camera button.',320,186);}
+$('#bcam').onclick=()=>W.running?stopWatch():startWatch();
 $('#wflip').onclick=async()=>{W.facing=W.facing==='environment'?'user':'environment';if(W.running){stopWatch();await startWatch();}};
 
 /* ---------- Cat TV ---------- */
@@ -534,6 +624,11 @@ const GEST=[['😌','Slow blink','Look softly, close your eyes for about 2 secon
 $('#gcards').innerHTML=GEST.map(g=>`<div class="card g"><h3>${g[0]} ${g[1]}</h3><p>${g[2]}</p><p class="m">${g[3]}</p></div>`).join('')+`<div class="card g avoid"><h3>🚫 Don't do these</h3><p>Stare at him; loom over him or grab him from above; touch the belly uninvited (rolling over often means trust, not "pet me"); shout or hiss; hold a cat that is struggling.</p></div>`;
 let blinking=false;$('#blinkGo').onclick=()=>{if(blinking)return;blinking=true;const m=$('#blinkMsg'),lid=$('#lid');
   [[0,'Look at your cat softly.',()=>lid.classList.remove('shut')],[2500,'Close your eyes slowly…',()=>lid.classList.add('shut')],[4300,'Hold. Count to two.',()=>{}],[6300,'Open slowly…',()=>lid.classList.remove('shut')],[8300,'Now look away gently. Watch for a blink back.',()=>{}],[11500,'Done. Try again in a minute.',()=>{blinking=false;}]].forEach(([t,msg,fn])=>setTimeout(()=>{m.textContent=msg;fn();},t));};
+
+/* ---------- init ---------- */
+applyTheme(store('ct_theme')||'neon');setLang();camIdle();updUI();
+document.body.classList.add('chat');
+chat('sys','Tap the mic and speak: he hears it as a cat call. Turn on the camera and listening to see what he says and wants. These are rough guesses.');
 </script>
 </body>
 </html>
