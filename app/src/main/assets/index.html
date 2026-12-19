@@ -45,13 +45,13 @@ body.chat #fb{bottom:calc(var(--navh) + var(--dockh) + 6px)}
 #fb .row{margin-top:6px}#fb button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 /* chat */
 #talk.on{display:flex;flex-direction:column;height:60vh}
-.camwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:#000;flex:0 0 42%;min-height:150px}
+.camwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:#000;flex:0 0 50%;min-height:150px}
 #talk.nohist .camwrap{flex:1 1 auto}
-#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .camwrap .flip{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:15px;padding:0}
 .camwrap.live::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 14px var(--acc);animation:scanl 3.2s linear infinite;pointer-events:none}
 @keyframes scanl{from{top:0}to{top:calc(100% - 3px)}}
-.want{margin:6px 0 0;padding:6px 10px;flex:none;font-size:12px;line-height:1.3;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.want{margin:6px 0 0;padding:8px 12px;flex:none;font-size:14px;line-height:1.3;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
 .want b{font-size:13px}.want span{color:var(--mut)}
 #wstat{flex:none;display:flex;gap:5px;margin:5px 0 0;overflow:hidden;white-space:nowrap;min-height:19px}
 #wstat .pill{font-size:10.5px;padding:1px 8px;margin:0}
@@ -60,10 +60,11 @@ body.chat #fb{bottom:calc(var(--navh) + var(--dockh) + 6px)}
 #ticker{display:none;flex:none;margin:4px 2px 0;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #talk.nohist #ticker{display:block}#talk.nohist #conv{display:none}
 #conv{flex:1 1 0;min-height:60px;overflow-y:auto;-webkit-mask-image:linear-gradient(transparent,#000 12px);mask-image:linear-gradient(transparent,#000 12px);display:flex;flex-direction:column;gap:6px;padding:8px 2px 4px;overscroll-behavior:contain}
-.msg{max-width:90%;padding:7px 11px;border-radius:16px 16px 16px 5px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);align-self:flex-start}
+.msg{max-width:96%;padding:10px 14px;border-radius:16px 16px 16px 5px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);align-self:flex-start}
 .msg.you{align-self:flex-end;border-radius:16px 16px 5px 16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);border-color:transparent}
 .msg small{display:block;font-size:9px;letter-spacing:.16em;opacity:.7;text-transform:uppercase}
-.msg b{display:block;font-size:14px}.msg p{margin:2px 0 0;font-size:12px;opacity:.85}
+.msg b{display:block;font-size:20px}.msg p{margin:4px 0 0;font-size:15px;opacity:.9}.msg small{font-size:10px}
+.msg.old{display:none}
 .msg.sys{align-self:center;background:none;border:0;box-shadow:none;color:var(--mut);font-size:12px;text-align:center;padding:3px 8px}
 .msg .go{margin-top:6px;padding:5px 10px;font-size:12px}
 .fbmsg{max-width:96%;align-self:stretch}.fbmsg .row{flex-wrap:nowrap;margin-top:6px}.fbmsg button{flex:1;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:12px}
@@ -255,15 +256,17 @@ function applyTheme(t,save){if(!THEMES.includes(t))t='neon';document.documentEle
   $$('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t));}
 $$('#themes button').forEach(b=>b.onclick=()=>applyTheme(b.dataset.th,true));
 /* ---------- chat log ---------- */
+/* conversation always shows only the newest message (plus its feedback buttons) and stays scrolled to the bottom; older ones stay in the Diary log */
+function latest(){const c=$('#conv'),k=[...c.children];let keep=false;for(let i=k.length-1;i>=0;i--){const fb=k[i].classList.contains('fbmsg');k[i].classList.toggle('old',keep);if(!fb)keep=true;}c.scrollTop=c.scrollHeight;requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}
 function chat(who,title,sub,reply){
-  const c=$('#conv'),d=document.createElement('div');d.className='msg '+who;const stick=c.scrollHeight-c.scrollTop-c.clientHeight<160;
+  const c=$('#conv'),d=document.createElement('div');d.className='msg '+who;
   $('#ticker').textContent=(who==='you'?'You: ':who==='him'?'Cat: ':'')+title;
   if(who==='sys'){d.textContent=title;}
   else{const l=document.createElement('small');l.textContent=who==='you'?'You':'Cat';d.appendChild(l);
     const b=document.createElement('b');b.textContent=title;d.appendChild(b);
     if(sub){const p=document.createElement('p');p.textContent=sub;d.appendChild(p);}
     if(reply&&SOUNDS[reply]){const g=document.createElement('button');g.className='go';g.textContent='▶ Reply: '+SOUNDS[reply].n;g.onclick=()=>{playSound(reply);chat('you','Replied: '+SOUNDS[reply].n);};d.appendChild(g);}}
-  c.appendChild(d);while(c.children.length>40)c.firstChild.remove();if(stick||who==='you'){c.scrollTop=c.scrollHeight;requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}}
+  c.appendChild(d);while(c.children.length>40)c.firstChild.remove();latest();}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 function segs(id,cb){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb(b);});}
 
@@ -363,9 +366,9 @@ function showFb(msg){
   $('#fb').style.display='none';if(FBEL&&FBEL.classList.contains('fbmsg'))FBEL.remove();
   let f;if(inChat){f=document.createElement('div');f.className='msg fbmsg';$('#conv').appendChild(f);}else{f=$('#fb');f.style.display='block';}
   FBEL=f;f.innerHTML='<div></div><div class="row"><button data-r="pos">👍 Liked</button><button data-r="neu">😐 Ignored</button><button data-r="neg">👎 Didn\'t like</button></div>';f.firstChild.textContent=msg;
-  const gone=()=>{if(f.classList.contains('fbmsg'))f.remove();else f.style.display='none';};
+  const gone=()=>{if(f.classList.contains('fbmsg')){f.remove();latest();}else f.style.display='none';};
   f.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(pend){pend.auto=false;rate(b.dataset.r);}f.firstChild.textContent='Saved. Thanks!';setTimeout(gone,900);});
-  if(inChat){const c=$('#conv');c.scrollTop=c.scrollHeight;requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}
+  if(inChat)latest();
   clearTimeout(fbTimer);fbTimer=setTimeout(gone,16000);}
 function stimulus(id,label){
   logAdd('Played',label);pend={id,label,t0:Date.now(),cat:null,auto:false};
@@ -498,36 +501,81 @@ function stat(){
   const last=W.buf[W.buf.length-1];
   $('#wstat').innerHTML=(last?`<span class="pill">${last.present?'Cat in view':(W.modelState==='ready'?'No cat in view':'Movement '+(last.motion>.02?'yes':'low'))}</span><span class="pill">Motion ${Math.round(Math.min(1,last.motion*8)*100)}%</span>`:'')+(m?`<span class="pill">${m}</span>`:'');
 }
-/* tracking overlay: joined lines and dots, drawn on the cat's box (a guide, not an exact pose) */
+/* live cat skeleton: joints follow the cat box AND the movement inside it (ears, head, tail, legs swing freely) */
 const SK={side:{pts:{nose:[1,.34],eye:[.9,.22],earA:[.9,.02],earB:[.78,.04],neck:[.76,.4],sh:[.66,.46],spine:[.46,.4],hip:[.28,.44],tb:[.2,.4],t1:[.09,.22],tt:[0,.06],fe:[.68,.72],fp:[.7,.97],he:[.3,.72],hp:[.26,.97]},
-  edges:[['nose','eye'],['eye','earA'],['eye','earB'],['earB','neck'],['nose','neck'],['neck','sh'],['sh','spine'],['spine','hip'],['hip','tb'],['tb','t1'],['t1','tt'],['sh','fe'],['fe','fp'],['hip','he'],['he','hp']]},
+  edges:[['nose','eye'],['eye','earA'],['eye','earB'],['earB','neck'],['nose','neck'],['neck','sh'],['sh','spine'],['spine','hip'],['hip','tb'],['tb','t1'],['t1','tt'],['sh','fe'],['fe','fp'],['hip','he'],['he','hp']],
+  loose:{earA:1,earB:1,t1:1,tt:1,fp:1,hp:1,nose:1},tail:{t1:1,tt:1},legA:{fp:1,fe:.5},legB:{hp:1,he:.5}},
  up:{pts:{nose:[.5,.16],earA:[.34,0],earB:[.66,0],neck:[.5,.3],shA:[.3,.44],shB:[.7,.44],spine:[.5,.62],hipA:[.34,.82],hipB:[.66,.82],pawA:[.3,1],pawB:[.7,1],tb:[.78,.88],tt:[1,.7]},
-  edges:[['earA','nose'],['earB','nose'],['nose','neck'],['neck','shA'],['neck','shB'],['neck','spine'],['spine','hipA'],['spine','hipB'],['hipA','pawA'],['hipB','pawB'],['hipB','tb'],['tb','tt']]}};
+  edges:[['earA','nose'],['earB','nose'],['nose','neck'],['neck','shA'],['neck','shB'],['neck','spine'],['spine','hipA'],['spine','hipB'],['hipA','pawA'],['hipB','pawB'],['hipB','tb'],['tb','tt']],
+  loose:{earA:1,earB:1,tt:1,tb:1,pawA:1,pawB:1,nose:1},tail:{tb:1,tt:1},legA:{pawA:1},legB:{pawB:1}}};
+const FCV=document.createElement('canvas');FCV.width=32;FCV.height=24;const fx=FCV.getContext('2d',{willReadFrequently:true});
+const SKS={M:null,side:true,j:{},head:1,pcx:null,spd:0,ph:0};
+function skReset(){SKS.M=null;SKS.j={};SKS.pcx=null;SKS.spd=0;W.fprev=null;}
+function skU(k,M,side){const u=M.pts[k][0],v=M.pts[k][1];return[side&&W.head<0?1-u:u,v];}
+function skUpdate(dt,b){
+  const[bx,by,bw,bh]=b;
+  const wantSide=SKS.M?(SKS.side?bw>=bh*.85:bw>=bh*1.1):bw>=bh*.95;
+  const M=wantSide?SK.side:SK.up;
+  if(SKS.M!==M||SKS.head!==W.head){SKS.M=M;SKS.side=wantSide;SKS.head=W.head;SKS.j={};}
+  const cx=bx+bw/2;if(SKS.pcx!=null)SKS.spd+=((cx-SKS.pcx)/Math.max(dt,.008)/bw-SKS.spd)*.12;SKS.pcx=cx;
+  SKS.ph+=dt*(2.5+Math.min(8,Math.abs(SKS.spd)*9));
+  const t=performance.now()/1000,mv=Math.min(1,Math.abs(SKS.spd)*1.5),side=SKS.side,keys=Object.keys(M.pts);
+  keys.forEach(k=>{
+    let J=SKS.j[k];const[u,v]=skU(k,M,side);
+    if(!J){J=SKS.j[k]={x:bx+u*bw,y:by+v*bh,vx:0,vy:0,fx:0,fy:0,e:0};}
+    let ox=J.fx*bw,oy=J.fy*bh;
+    if(M.tail[k]){const a=.05+Math.min(.2,J.e*2.2);ox+=Math.sin(t*5+u*4)*a*bw*(side?.35:1);oy+=Math.cos(t*4.2+u*3)*a*bh*(side?1:.35);}
+    const la=M.legA[k],lb=M.legB[k];
+    if(la||lb){const s=Math.sin(SKS.ph+(lb?Math.PI:0))*(la||lb);ox+=s*bw*.11*mv*(SKS.spd<0?-1:1)*(side&&W.head<0?-1:1)*(side?1:0);oy-=Math.max(0,s)*bh*.08*mv;if(!side)oy-=Math.max(0,s)*bh*.06*mv;}
+    const tx=bx+u*bw+ox,ty=by+v*bh+oy,lo=M.loose[k],kk=lo?26:80,zt=lo?.45:.8,cc=2*Math.sqrt(kk)*zt;
+    J.vx+=(kk*(tx-J.x)-cc*J.vx)*dt;J.vy+=(kk*(ty-J.y)-cc*J.vy)*dt;J.x+=J.vx*dt;J.y+=J.vy*dt;
+  });
+  for(let it=0;it<2;it++)M.edges.forEach(([p,q])=>{const A=SKS.j[p],B=SKS.j[q],[u1,v1]=skU(p,M,side),[u2,v2]=skU(q,M,side);
+    const rest=Math.hypot((u1-u2)*bw,(v1-v2)*bh)||1,dx=B.x-A.x,dy=B.y-A.y,d=Math.hypot(dx,dy)||1;
+    let f=0;if(d>rest*1.4)f=(d-rest*1.4)/d*.5;else if(d<rest*.55)f=(d-rest*.55)/d*.5;
+    if(f){A.x+=dx*f;A.y+=dy*f;B.x-=dx*f;B.y-=dy*f;}});
+}
+/* movement inside the cat box (80ms): pulls each joint toward where the picture is changing near it */
+function flowSample(){
+  const b=W.sb;if(!W.running||!b||!SKS.M||!vid.videoWidth||Date.now()-W.sbT>700){W.fprev=null;return;}
+  const vw=vid.videoWidth,vh=vid.videoHeight;let bx=Math.max(0,b[0]),by=Math.max(0,b[1]);const bw=Math.min(vw-bx,b[2]),bh=Math.min(vh-by,b[3]);if(bw<24||bh<24){W.fprev=null;return;}
+  fx.drawImage(vid,bx,by,bw,bh,0,0,32,24);const d=fx.getImageData(0,0,32,24).data,gr=new Uint8Array(768);
+  for(let i=0;i<768;i++)gr[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
+  const pv=W.fprev;W.fprev=gr;if(!pv)return;
+  const M=SKS.M,side=SKS.side,R=.2;
+  Object.keys(M.pts).forEach(k=>{const J=SKS.j[k];if(!J)return;const[u,v]=skU(k,M,side);
+    let sw=0,sx2=0,sy2=0,n=0;
+    for(let gy=Math.max(0,Math.floor((v-R)*24));gy<=Math.min(23,Math.ceil((v+R)*24));gy++)for(let gx=Math.max(0,Math.floor((u-R)*32));gx<=Math.min(31,Math.ceil((u+R)*32));gx++){
+      const px=(gx+.5)/32,py=(gy+.5)/24;if((px-u)*(px-u)+(py-v)*(py-v)>R*R)continue;n++;
+      const df=Math.abs(gr[gy*32+gx]-pv[gy*32+gx]),w=df>14?df-14:0;if(w){sw+=w;sx2+=w*px;sy2+=w*py;}}
+    let tx=0,ty=0;if(n&&sw>60){tx=Math.max(-.22,Math.min(.22,(sx2/sw-u)*.9));ty=Math.max(-.22,Math.min(.22,(sy2/sw-v)*.9));}
+    J.fx+=(tx-J.fx)*.5;J.fy+=(ty-J.fy)*.5;J.e+=((n?sw/n/255:0)-J.e)*.4;});
+}
 function drawCat(g,c,b,al){
-  const[bx,by,bw,bh]=b,side=bw>=bh*.95,M=side?SK.side:SK.up;
-  const P=k=>{const[u,v]=M.pts[k];const x=side&&W.head<0?1-u:u;return[bx+x*bw,by+v*bh];};
+  const[bx,by,bw,bh]=b,M=SKS.M;if(!M)return;
   g.save();g.globalAlpha=al;g.lineCap='round';g.lineJoin='round';g.shadowColor=ACC;g.shadowBlur=12;
   const L=Math.min(bw,bh)*.16;g.strokeStyle=ACC;g.lineWidth=Math.max(3,c.width/200);g.beginPath();
   [[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(([x,y,dx,dy])=>{g.moveTo(x+dx*L,y);g.lineTo(x,y);g.lineTo(x,y+dy*L);});g.stroke();
   g.strokeStyle=ACC2;g.shadowColor=ACC2;g.lineWidth=Math.max(3,c.width/170);g.beginPath();
-  M.edges.forEach(([p,q])=>{const A=P(p),B=P(q);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);});g.stroke();
+  M.edges.forEach(([p,q])=>{const A=SKS.j[p],B=SKS.j[q];if(A&&B){g.moveTo(A.x,A.y);g.lineTo(B.x,B.y);}});g.stroke();
   g.shadowBlur=0;const r=Math.max(4,c.width/125);
-  Object.keys(M.pts).forEach(k=>{const[x,y]=P(k);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle=ACC;g.stroke();});
+  Object.keys(M.pts).forEach(k=>{const J=SKS.j[k];if(!J)return;g.beginPath();g.arc(J.x,J.y,r,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle=ACC;g.stroke();});
   g.restore();}
 function drawLoop(){
   if(!W.running)return;const c=$('#cv'),g=c.getContext('2d');
+  const now=Date.now(),dt=Math.min(.05,Math.max(.004,(now-(W.dl||now))/1000));W.dl=now;
   if(vid.videoWidth){if(c.width!==vid.videoWidth){c.width=vid.videoWidth;c.height=vid.videoHeight;}g.drawImage(vid,0,0);
-    let tg=null;const now=Date.now();if(W.box&&W.miss<3)tg=W.box;else if(W.mbox&&now-W.mt<900)tg=W.mbox;
-    if(tg){if(!W.sb||now-W.sbT>1200)W.sb=tg.slice();else for(let i=0;i<4;i++)W.sb[i]+=(tg[i]-W.sb[i])*.25;
+    const tg=(W.box&&W.miss<3)?W.box:null; /* only a detected CAT gets the skeleton, never a person or other movement */
+    if(tg){if(!W.sb||now-W.sbT>1200){W.sb=tg.slice();SKS.j={};}else{const a=1-Math.exp(-dt*16);for(let i=0;i<4;i++)W.sb[i]+=(tg[i]-W.sb[i])*a;}
       const cx=tg[0]+tg[2]/2;if(W.scx==null)W.scx=cx;else if(Math.abs(cx-W.scx)>6){W.head=cx>W.scx?1:-1;W.scx=cx;}W.sbT=now;}
-    if(W.sb&&now-W.sbT<700)drawCat(g,c,W.sb,now-W.sbT>300?.5:1);}
+    if(W.sb&&now-W.sbT<700){skUpdate(dt,W.sb);drawCat(g,c,W.sb,now-W.sbT>300?.5:1);}}
   requestAnimationFrame(drawLoop);
 }
 async function detectLoop(){
   if(!W.running)return;
   if(W.model&&!W.busy&&vid.videoWidth){W.busy=true;try{const r=await W.model.detect(vid,6,.3);const cats=r.filter(x=>x.class==='cat').sort((a,b)=>b.score-a.score);
     if(cats.length){W.box=cats[0].bbox;W.miss=0;}else W.miss++;}catch(e){W.miss++;}W.busy=false;}
-  setTimeout(detectLoop,350);
+  setTimeout(detectLoop,200);
 }
 function sample(){
   if(!W.running||!vid.videoWidth)return;
@@ -571,11 +619,11 @@ async function startWatch(){
   catch(e){chat('sys','Camera blocked. Allow the camera for Cat Talk in your phone settings and try again.');return;}
   vid.srcObject=W.stream;await vid.play().catch(()=>{});W.running=true;W.buf=[];W.prev=null;W.box=null;W.miss=99;W.sb=null;W.mbox=null;W.head=1;W.scx=null;
   $('#camwrap').classList.add('live');chat('sys','Camera on. Finding him…');
-  drawLoop();detectLoop();W.timers=[setInterval(sample,200),setInterval(interpret,1000)];loadModel();
+  drawLoop();detectLoop();W.timers=[setInterval(sample,200),setInterval(interpret,1000),setInterval(flowSample,90)];skReset();loadModel();
   if(NA&&NA.keepScreenOn)NA.keepScreenOn(true);syncMic();
 }
 function stopWatch(){W.running=false;W.timers.forEach(clearInterval);W.timers=[];
-  if(W.stream)W.stream.getTracks().forEach(t=>t.stop());W.stream=null;W.last=null;
+  if(W.stream)W.stream.getTracks().forEach(t=>t.stop());W.stream=null;W.last=null;skReset();
   $('#camwrap').classList.remove('live');$('#wstat').innerHTML='';camIdle();syncMic();
   $('#wwant').innerHTML='<b>Camera is off</b> <span>Tap the camera button to read what he is doing.</span>';
   if(NA&&NA.keepScreenOn&&!tvRun&&!ambOn)NA.keepScreenOn(false);}
