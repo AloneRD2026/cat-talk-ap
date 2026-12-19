@@ -45,13 +45,13 @@ body.chat #fb{bottom:calc(var(--navh) + var(--dockh) + 6px)}
 #fb .row{margin-top:6px}#fb button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 /* chat */
 #talk.on{display:flex;flex-direction:column;height:60vh}
-.camwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:#000;flex:0 0 50%;min-height:150px}
+.camwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:#000;flex:0 1 44%;min-height:130px}
 #talk.nohist .camwrap{flex:1 1 auto}
 #cv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
 .camwrap .flip{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:15px;padding:0}
 .camwrap.live::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 14px var(--acc);animation:scanl 3.2s linear infinite;pointer-events:none}
 @keyframes scanl{from{top:0}to{top:calc(100% - 3px)}}
-.want{margin:6px 0 0;padding:8px 12px;flex:none;font-size:14px;line-height:1.3;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.want{margin:6px 0 0;padding:6px 12px;flex:none;font-size:13px;line-height:1.3;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
 .want b{font-size:13px}.want span{color:var(--mut)}
 #wstat{flex:none;display:flex;gap:5px;margin:5px 0 0;overflow:hidden;white-space:nowrap;min-height:19px}
 #wstat .pill{font-size:10.5px;padding:1px 8px;margin:0}
@@ -59,12 +59,31 @@ body.chat #fb{bottom:calc(var(--navh) + var(--dockh) + 6px)}
 .convbar button{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:2px 12px;font-size:11px;color:var(--ink);letter-spacing:0;text-transform:none}
 #ticker{display:none;flex:none;margin:4px 2px 0;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #talk.nohist #ticker{display:block}#talk.nohist #conv{display:none}
-#conv{flex:1 1 0;min-height:60px;overflow-y:auto;-webkit-mask-image:linear-gradient(transparent,#000 12px);mask-image:linear-gradient(transparent,#000 12px);display:flex;flex-direction:column;gap:6px;padding:8px 2px 4px;overscroll-behavior:contain}
-.msg{max-width:96%;padding:10px 14px;border-radius:16px 16px 16px 5px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);align-self:flex-start}
+#conv{flex:1 1 0;min-height:200px;scroll-behavior:smooth;overflow-y:auto;-webkit-mask-image:linear-gradient(transparent,#000 12px);mask-image:linear-gradient(transparent,#000 12px);display:flex;flex-direction:column;gap:6px;padding:8px 2px 4px;overscroll-behavior:contain}
+.msg{max-width:96%;padding:8px 13px;border-radius:16px 16px 16px 5px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);align-self:flex-start}
 .msg.you{align-self:flex-end;border-radius:16px 16px 5px 16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);border-color:transparent}
 .msg small{display:block;font-size:9px;letter-spacing:.16em;opacity:.7;text-transform:uppercase}
-.msg b{display:block;font-size:20px}.msg p{margin:4px 0 0;font-size:15px;opacity:.9}.msg small{font-size:10px}
+.msg b{display:block;font-size:18px}.msg p{margin:3px 0 0;font-size:14px;opacity:.9}.msg small{font-size:10px}
 .msg.old{display:none}
+#talk.live .want{display:none}
+.msg{animation:msgin .34s cubic-bezier(.2,.8,.2,1)}
+@keyframes msgin{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
+.sug{margin-top:10px}
+.sug .sh{display:flex;align-items:center;gap:7px;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc);font-weight:700}
+.sug .sh svg{width:13px;height:13px;fill:var(--acc);animation:spark 2.4s ease-in-out infinite}
+@keyframes spark{50%{transform:rotate(25deg) scale(1.25)}}
+.dots{display:inline-flex;gap:3px;animation:dotsout .2s 700ms forwards}
+.dots i{width:4px;height:4px;border-radius:50%;background:var(--acc);animation:dot 1s infinite}.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,60%,100%{opacity:.25;transform:none}30%{opacity:1;transform:translateY(-3px)}}
+@keyframes dotsout{to{opacity:0;width:0;margin:0}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:99px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:13px;line-height:1.2;text-align:left;opacity:0;transform:translateY(8px);animation:chipin .4s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(750ms + var(--i)*110ms);transition:transform .12s,background .2s,border-color .2s,box-shadow .2s}
+.chip:first-child{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.chip:active{transform:scale(.95)}
+.chip.sent{background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);border-color:transparent}
+.chip small{display:inline;font-size:11px;letter-spacing:0;text-transform:none;opacity:.7}
+@keyframes chipin{to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.msg,.chip{animation-duration:1ms;animation-delay:0s}}
 .msg.sys{align-self:center;background:none;border:0;box-shadow:none;color:var(--mut);font-size:12px;text-align:center;padding:3px 8px}
 .msg .go{margin-top:6px;padding:5px 10px;font-size:12px}
 .fbmsg{max-width:96%;align-self:stretch}.fbmsg .row{flex-wrap:nowrap;margin-top:6px}.fbmsg button{flex:1;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:12px}
@@ -257,7 +276,26 @@ function applyTheme(t,save){if(!THEMES.includes(t))t='neon';document.documentEle
 $$('#themes button').forEach(b=>b.onclick=()=>applyTheme(b.dataset.th,true));
 /* ---------- chat log ---------- */
 /* conversation always shows only the newest message (plus its feedback buttons) and stays scrolled to the bottom; older ones stay in the Diary log */
-function latest(){const c=$('#conv'),k=[...c.children];let keep=false;for(let i=k.length-1;i>=0;i--){const fb=k[i].classList.contains('fbmsg');k[i].classList.toggle('old',keep);if(!fb)keep=true;}c.scrollTop=c.scrollHeight;requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}
+function latest(){const c=$('#conv'),k=[...c.children];let keep=false;for(let i=k.length-1;i>=0;i--){const fb=k[i].classList.contains('fbmsg');k[i].classList.toggle('old',keep);if(!fb)keep=true;}c.scrollTop=0;requestAnimationFrame(()=>{c.scrollTop=0;});}
+const SUG={
+ meow:[['s','meow'],['say','Hello, I am here'],['s','mrrp']],
+ mrrp:[['s','mrrp'],['say','Hi, come here'],['say','Good boy, I love you']],
+ chirp:[['s','chirp'],['say','Let us play'],['s','chatter']],
+ mew:[['s','mew'],['say','Come here, my baby'],['s','meow']],
+ dinner:[['s','dinner'],['say','Come, I give you some food'],['s','meow']],
+ chatter:[['s','chatter'],['say','Come, play with me'],['s','chirp']],
+ purr:[['s','purr'],['say','Good boy, I love you'],['say','Time to sleep']]};
+const SPARK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z"/></svg>';
+function suggest(d,reply){const list=SUG[reply];if(!list)return;
+  const w=document.createElement('div');w.className='sug';
+  w.innerHTML='<div class="sh">'+SPARK+'AI suggests a reply <span class="dots"><i></i><i></i><i></i></span></div><div class="chips"></div>';
+  const box=w.lastChild;
+  list.forEach(([k,v],i)=>{const b=document.createElement('button');b.className='chip';b.style.setProperty('--i',i);
+    if(k==='s'&&SOUNDS[v]){b.textContent=SOUNDS[v].ic+' '+SOUNDS[v].n;b.onclick=()=>{playSound(v);chat('you','Replied: '+SOUNDS[v].n);};}
+    else if(k==='say'){b.textContent='🗣 Say: “'+v+'”';b.onclick=()=>convert(v);}
+    else return;
+    box.appendChild(b);});
+  if(box.children.length)d.appendChild(w);}
 function chat(who,title,sub,reply){
   const c=$('#conv'),d=document.createElement('div');d.className='msg '+who;
   $('#ticker').textContent=(who==='you'?'You: ':who==='him'?'Cat: ':'')+title;
@@ -265,7 +303,7 @@ function chat(who,title,sub,reply){
   else{const l=document.createElement('small');l.textContent=who==='you'?'You':'Cat';d.appendChild(l);
     const b=document.createElement('b');b.textContent=title;d.appendChild(b);
     if(sub){const p=document.createElement('p');p.textContent=sub;d.appendChild(p);}
-    if(reply&&SOUNDS[reply]){const g=document.createElement('button');g.className='go';g.textContent='▶ Reply: '+SOUNDS[reply].n;g.onclick=()=>{playSound(reply);chat('you','Replied: '+SOUNDS[reply].n);};d.appendChild(g);}}
+    if(who==='him'&&reply)suggest(d,reply);}
   c.appendChild(d);while(c.children.length>40)c.firstChild.remove();latest();}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 function segs(id,cb){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb(b);});}
@@ -618,13 +656,13 @@ async function startWatch(){
   try{W.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:W.facing,width:{ideal:640},height:{ideal:480}},audio:false});}
   catch(e){chat('sys','Camera blocked. Allow the camera for Cat Talk in your phone settings and try again.');return;}
   vid.srcObject=W.stream;await vid.play().catch(()=>{});W.running=true;W.buf=[];W.prev=null;W.box=null;W.miss=99;W.sb=null;W.mbox=null;W.head=1;W.scx=null;
-  $('#camwrap').classList.add('live');chat('sys','Camera on. Finding him…');
+  $('#camwrap').classList.add('live');$('#talk').classList.add('live');chat('sys','Camera on. Finding him…');
   drawLoop();detectLoop();W.timers=[setInterval(sample,200),setInterval(interpret,1000),setInterval(flowSample,90)];skReset();loadModel();
   if(NA&&NA.keepScreenOn)NA.keepScreenOn(true);syncMic();
 }
 function stopWatch(){W.running=false;W.timers.forEach(clearInterval);W.timers=[];
   if(W.stream)W.stream.getTracks().forEach(t=>t.stop());W.stream=null;W.last=null;skReset();
-  $('#camwrap').classList.remove('live');$('#wstat').innerHTML='';camIdle();syncMic();
+  $('#camwrap').classList.remove('live');$('#talk').classList.remove('live');$('#wstat').innerHTML='';camIdle();syncMic();
   $('#wwant').innerHTML='<b>Camera is off</b> <span>Tap the camera button to read what he is doing.</span>';
   if(NA&&NA.keepScreenOn&&!tvRun&&!ambOn)NA.keepScreenOn(false);}
 function camIdle(){const c=$('#cv'),g=c.getContext('2d');c.width=640;c.height=360;g.fillStyle='#0b0f1a';g.fillRect(0,0,640,360);g.fillStyle='rgba(255,255,255,.55)';g.font='24px system-ui,sans-serif';g.textAlign='center';g.fillText('Camera is off. Tap the camera button.',320,186);}
