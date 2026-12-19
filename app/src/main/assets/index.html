@@ -104,7 +104,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 </div>
 <div id="calm" hidden>
 <p class="sub">Soft background for storms, fireworks, vet trips or when you're out.</p>
-<div class="amb" id="ambs"><button data-a="rain">🌧️ Rain</button><button data-a="birds">🐦 Birdsong</button><button data-a="purr">💤 Purring</button><button data-a="rainpurr">🌧️💤 Rain and purr</button></div>
+<div class="amb" id="ambs"><button data-a="rain">🌧️ Rain</button><button data-a="birds">🐦 Birdsong</button><button data-a="fire">🔥 Fireplace</button><button data-a="purr">💤 Purring</button><button data-a="rainpurr">🌧️💤 Rain and purr</button><button data-a="firepurr">🔥💤 Fire and purr</button></div>
 <h2>Timer</h2>
 <div class="seg" id="tmr"><button data-m="15" aria-pressed="false">15 min</button><button data-m="30" aria-pressed="true">30 min</button><button data-m="60" aria-pressed="false">60 min</button><button data-m="0" aria-pressed="false">No limit</button></div>
 <button id="dimgo" class="go alt" style="width:100%;margin-top:8px">🌙 Dim the screen</button>
@@ -151,6 +151,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 <div class="card" id="log"><span class="sub">Nothing yet.</span></div>
 <button id="clrlog" class="go alt">Clear diary and likes</button>
 </section>
+<p class="sub" style="margin-top:24px;font-size:12px">Recorded cat, bird, rain and fire sounds from the ESC-50 dataset by K. Piczak (CC BY-NC 3.0), for personal use.</p>
 </div>
 
 <div id="fb"></div>
@@ -181,7 +182,7 @@ function segs(id,cb){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' 
 
 /* ---------- audio synth ---------- */
 let AC=null,vol=0.5;
-function ctx(){if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();return AC;}
+function ctx(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();setTimeout(loadSamples,0);}if(AC.state==='suspended')AC.resume();return AC;}
 function ramp(p,pts,t0,d){p.setValueAtTime(pts[0][1],t0);for(let i=1;i<pts.length;i++)p.linearRampToValueAtTime(pts[i][1],t0+pts[i][0]*d);}
 function voice(t0,{dur,f0,f1,f2,vib=0,vibD=0,saw=true,g=1}){
   const a=ctx(),o=a.createOscillator();o.type=saw?'sawtooth':'triangle';ramp(o.frequency,f0,t0,dur);
@@ -193,22 +194,52 @@ function voice(t0,{dur,f0,f1,f2,vib=0,vibD=0,saw=true,g=1}){
   env.gain.setValueAtTime(pk,t0+dur*.6);env.gain.exponentialRampToValueAtTime(0.0001,t0+dur);o.start(t0);o.stop(t0+dur+.05);
 }
 function tone(t0,f0,f1,dur,g=.3,type='sine'){const a=ctx(),o=a.createOscillator(),e=a.createGain();o.type=type;o.frequency.setValueAtTime(f0,t0);o.frequency.linearRampToValueAtTime(f1,t0+dur);const pk=Math.max(.01,vol*g);e.gain.setValueAtTime(.0001,t0);e.gain.exponentialRampToValueAtTime(pk,t0+dur*.2);e.gain.exponentialRampToValueAtTime(.0001,t0+dur);o.connect(e).connect(a.destination);o.start(t0);o.stop(t0+dur+.02);}
-function meow(t){voice(t,{dur:.85,f0:[[0,480],[.25,700],[.6,580],[1,420]],f1:[[0,420],[.3,780],[1,450]],f2:[[0,1300],[.3,2300],[1,1000]],vib:6,vibD:9,g:1.4});}
-function mew(t){voice(t,{dur:.5,f0:[[0,880],[.35,1180],[1,900]],f1:[[0,700],[.4,1050],[1,800]],f2:[[0,2400],[.4,3000],[1,2500]],vib:7,vibD:14,g:1.2});}
-function mrrp(t){voice(t,{dur:.38,f0:[[0,420],[1,640]],f1:[[0,500],[1,800]],f2:[[0,1400],[1,2000]],vib:26,vibD:70,g:1.4});}
-function chirp(t){for(let i=0;i<3;i++)voice(t+i*.15,{dur:.11,f0:[[0,750],[1,1350]],f1:[[0,900],[1,1500]],f2:[[0,2200],[1,3000]],saw:false,g:1.2});}
+function meowS(t){voice(t,{dur:.85,f0:[[0,480],[.25,700],[.6,580],[1,420]],f1:[[0,420],[.3,780],[1,450]],f2:[[0,1300],[.3,2300],[1,1000]],vib:6,vibD:9,g:1.4});}
+function mewS(t){voice(t,{dur:.5,f0:[[0,880],[.35,1180],[1,900]],f1:[[0,700],[.4,1050],[1,800]],f2:[[0,2400],[.4,3000],[1,2500]],vib:7,vibD:14,g:1.2});}
+function mrrpS(t){voice(t,{dur:.38,f0:[[0,420],[1,640]],f1:[[0,500],[1,800]],f2:[[0,1400],[1,2000]],vib:26,vibD:70,g:1.4});}
+function chirpS(t){for(let i=0;i<3;i++)voice(t+i*.15,{dur:.11,f0:[[0,750],[1,1350]],f1:[[0,900],[1,1500]],f2:[[0,2200],[1,3000]],saw:false,g:1.2});}
 function chatter(t){for(let i=0;i<7;i++)voice(t+i*.085,{dur:.05,f0:[[0,1000],[1,900]],f1:[[0,1600],[1,1400]],f2:[[0,3200],[1,3000]],g:1.1});}
 function noiseBuf(sec,brown){const a=ctx(),n=Math.floor(a.sampleRate*sec),b=a.createBuffer(1,n,a.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;if(brown){l=(l+.02*w)/1.02;d[i]=l*3.5;}else d[i]=w;}return b;}
-function purr(t0,dur=3.2){
+function purrOld(t0,dur=3.2){
   const a=ctx(),s=a.createBufferSource();s.buffer=noiseBuf(dur,true);
   const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;
   const am=a.createGain();am.gain.value=.5;const l=a.createOscillator(),lg=a.createGain();l.frequency.value=25;lg.gain.value=.5;l.connect(lg).connect(am.gain);
   const env=a.createGain(),pk=Math.max(.02,vol*.9);env.gain.setValueAtTime(.0001,t0);env.gain.exponentialRampToValueAtTime(pk,t0+.6);env.gain.setValueAtTime(pk,t0+dur-.8);env.gain.exponentialRampToValueAtTime(.0001,t0+dur);
   s.connect(lp).connect(am).connect(env).connect(a.destination);s.start(t0);l.start(t0);s.stop(t0+dur);l.stop(t0+dur);
 }
-function dinner(t){mew(t);mew(t+.7);mrrp(t+1.4);}
-function tweet(t){const n=2+Math.floor(Math.random()*3),b=2400+Math.random()*1500;for(let i=0;i<n;i++)tone(t+i*.11,b+i*120,b+300+Math.random()*500,.09,.18);}
-function squeak(t){tone(t,2600,3600,.07,.2);tone(t+.1,3000,2400,.06,.2);}
+function tweetS(t){const n=2+Math.floor(Math.random()*3),b=2400+Math.random()*1500;for(let i=0;i<n;i++)tone(t+i*.11,b+i*120,b+300+Math.random()*500,.09,.18);}
+function squeakS(t){tone(t,2600,3600,.07,.2);tone(t+.1,3000,2400,.06,.2);}
+
+/* ---------- real recorded samples (with synth fallback) ---------- */
+const SAMPLES={meow:[],mew:[],short:[],birds:[],rain:null,fire:null};let samplesLoading=false,lastIdx={};
+function loadSamples(){if(samplesLoading)return;samplesLoading=true;const a=ctx();
+  const get=async n=>{try{const r=await fetch('snd/'+n);return await a.decodeAudioData(await r.arrayBuffer());}catch(e){return null;}};
+  (async()=>{const L={meow:6,mew:3,short:4,birds:3};
+    for(const k in L)for(let i=1;i<=L[k];i++){const b=await get(k+i+'.mp3');if(b)SAMPLES[k].push(b);}
+    SAMPLES.rain=await get('rain.mp3');SAMPLES.fire=await get('fire.mp3');})();}
+function samp(cat,t0,o={}){const L=SAMPLES[cat];if(!L||!L.length)return 0;const {rate=1,g=1,off=0,dur=0,pan=0}=o;
+  let i=Math.floor(Math.random()*L.length);if(L.length>1&&i===lastIdx[cat])i=(i+1)%L.length;lastIdx[cat]=i;
+  const a=ctx(),s=a.createBufferSource(),gn=a.createGain();s.buffer=L[i];const r=rate*(.97+Math.random()*.06);s.playbackRate.value=r;
+  const pk=Math.min(1.5,vol*g*1.4);
+  if(dur){gn.gain.setValueAtTime(0,t0);gn.gain.linearRampToValueAtTime(pk,t0+.08);gn.gain.setValueAtTime(pk,t0+dur-.15);gn.gain.linearRampToValueAtTime(0,t0+dur);}else gn.gain.value=pk;
+  s.connect(gn);let out=gn;if(pan&&a.createStereoPanner){const p=a.createStereoPanner();p.pan.value=pan;gn.connect(p);out=p;}out.connect(a.destination);
+  if(dur)s.start(t0,off,dur);else s.start(t0);return L[i].duration/r;}
+function meow(t){if(!samp('meow',t))meowS(t);}
+function mew(t){if(!samp('mew',t))mewS(t);}
+function mrrp(t){if(!samp('short',t,{rate:1.05}))mrrpS(t);}
+function chirp(t){let ok=0;for(let i=0;i<3;i++)ok+=samp('short',t+i*.2,{rate:1.5+i*.08,g:.9});if(!ok)chirpS(t);}
+function dinner(t){mew(t);mew(t+.85);mrrp(t+1.7);}
+function tweet(t){if(!samp('birds',t,{off:Math.random()*3.4,dur:1.1,g:.8,pan:Math.random()*1.4-.7}))tweetS(t);}
+function squeak(t){if(!samp('short',t,{rate:2.3,g:.6}))squeakS(t);}
+let PB=null;
+function purrBuf(){const a=ctx(),sr=a.sampleRate,sec=6,n=Math.floor(sr*sec),b=a.createBuffer(1,n,sr),d=b.getChannelData(0);let next=0;
+  while(next<sec){const rate=23+Math.random()*4,ph=(next%2.3)/2.3,amp=.65+.35*Math.sin(ph*6.283),i0=Math.floor(next*sr),len=Math.floor(sr*.04),f=65+Math.random()*30;
+    for(let k=0;k<len&&i0+k<n;k++){const e=Math.exp(-k/(sr*.009));d[i0+k]+=amp*e*(Math.sin(6.283*f*k/sr)*.8+Math.sin(6.283*f*2.1*k/sr)*.35+(Math.random()*2-1)*.3);}
+    next+=1/rate;}
+  let l=0,mx=0;for(let i=0;i<n;i++){l+=.3*(d[i]-l);d[i]=l;mx=Math.max(mx,Math.abs(l));}for(let i=0;i<n;i++)d[i]=d[i]/mx*.9;return b;}
+function purr(t0,dur=3.2){const a=ctx();if(!PB)PB=purrBuf();const s=a.createBufferSource(),env=a.createGain(),pk=Math.max(.05,vol*1.1);s.buffer=PB;
+  env.gain.setValueAtTime(.0001,t0);env.gain.exponentialRampToValueAtTime(pk,t0+.6);env.gain.setValueAtTime(pk,t0+dur-.8);env.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  s.connect(env).connect(a.destination);s.start(t0,Math.random()*(6-dur-.1),dur);}
 const SOUNDS={
  meow:{ic:'😺',n:'Friendly meow',w:'A calm "hi, I see you."',f:meow,d:900},
  mrrp:{ic:'🌀',n:'Trill / mrrp',w:'Greeting. Mother cats trill to say "follow me".',f:mrrp,d:450},
@@ -458,9 +489,11 @@ let ambOn=null,ambNodes=[],ambTimers=[],ambEnd=0,ambTick=null;
 function stopAmb(){ambNodes.forEach(n=>{try{n.stop();}catch(e){}});ambNodes=[];ambTimers.forEach(t=>{clearInterval(t);clearTimeout(t);});ambTimers=[];clearInterval(ambTick);ambOn=null;
   $$('#ambs button').forEach(b=>b.setAttribute('aria-pressed',false));$('#amsg').textContent='';if(NA&&NA.keepScreenOn&&!tvRun&&!W.running)NA.keepScreenOn(false);}
 function startAmb(kind){stopAmb();const a=ctx();ambOn=kind;
-  if(kind==='rain'||kind==='rainpurr'){const s=a.createBufferSource();s.buffer=noiseBuf(4,false);s.loop=true;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const g=a.createGain();g.gain.value=Math.max(.04,vol*.35);s.connect(hp).connect(lp).connect(g).connect(a.destination);s.start();ambNodes.push(s);}
-  if(kind==='birds'){const f=()=>{tweet(ctx().currentTime+.02);ambTimers.push(setTimeout(f,900+Math.random()*2600));};f();}
-  if(kind==='purr'||kind==='rainpurr'){const f=()=>purr(ctx().currentTime+.02,3.4);f();ambTimers.push(setInterval(f,3000));}
+  const loopSamp=(buf,gv)=>{const s=a.createBufferSource(),g=a.createGain();s.buffer=buf;s.loop=true;g.gain.value=Math.max(.08,Math.min(1.2,vol*gv));s.connect(g).connect(a.destination);s.start();ambNodes.push(s);};
+  if(kind==='rain'||kind==='rainpurr'){if(SAMPLES.rain)loopSamp(SAMPLES.rain,1.1);else{const s=a.createBufferSource();s.buffer=noiseBuf(4,false);s.loop=true;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=500;const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=6500;const g=a.createGain();g.gain.value=Math.max(.04,vol*.35);s.connect(hp).connect(lp).connect(g).connect(a.destination);s.start();ambNodes.push(s);}}
+  if((kind==='fire'||kind==='firepurr')&&SAMPLES.fire)loopSamp(SAMPLES.fire,1.1);
+  if(kind==='birds'){const f=()=>{tweet(ctx().currentTime+.02);ambTimers.push(setTimeout(f,700+Math.random()*2200));};f();}
+  if(kind==='purr'||kind==='rainpurr'||kind==='firepurr'){const f=()=>purr(ctx().currentTime+.02,3.4);f();ambTimers.push(setInterval(f,3000));}
   const m=+($('#tmr button[aria-pressed=true]').dataset.m);ambEnd=m?Date.now()+m*60000:0;
   const upd=()=>{if(ambEnd&&Date.now()>=ambEnd){stopAmb();return;}$('#amsg').textContent=ambEnd?'Stops in '+Math.ceil((ambEnd-Date.now())/60000)+' min.':'Playing until you stop it.';};upd();ambTick=setInterval(upd,15000);
   if(NA&&NA.keepScreenOn)NA.keepScreenOn(true);logAdd('Calm room',kind);}
