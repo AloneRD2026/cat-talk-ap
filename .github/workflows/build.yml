@@ -2,6 +2,8 @@ name: Build APK
 on:
   push:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -16,3 +18,10 @@ jobs:
         with:
           name: CatTalk-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish APK to apk branch
+        run: |
+          mkdir /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk "/tmp/out/Cat Talk.apk"
+          git config user.name github-actions && git config user.email actions@github.com
+          git checkout --orphan apk && git rm -rf . -q
+          cp "/tmp/out/Cat Talk.apk" . && git add . && git commit -qm "APK" 
+          git push -f origin apk
