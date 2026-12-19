@@ -44,26 +44,35 @@ button,input{font:inherit;color:inherit}button{cursor:pointer}
 body.chat #fb{bottom:calc(var(--navh) + var(--dockh) + 6px)}
 #fb .row{margin-top:6px}#fb button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card)}
 /* chat */
-#talk.on{display:flex;flex-direction:column;height:calc(100vh - 62px - var(--navh) - var(--dockh) - 8px);height:calc(100dvh - 62px - var(--navh) - var(--dockh) - 8px)}
-.camwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:#000;flex:none}
-#cv{width:100%;height:22vh;min-height:130px;max-height:260px;object-fit:cover;display:block}
-.camwrap #wstat{position:absolute;left:8px;top:8px;right:56px}
-.camwrap #wstat .pill{background:rgba(0,0,0,.55);color:#fff;backdrop-filter:blur(6px)}
-.camwrap .flip{position:absolute;right:8px;top:8px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:18px}
-.camwrap.live::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 18px var(--acc);animation:scanl 3.2s linear infinite}
-@keyframes scanl{from{transform:translateY(0)}to{transform:translateY(22vh)}}
-.chip{display:inline-block;margin:0 6px 4px 0}
-.want{margin:8px 0 0;padding:8px 14px;flex:none}
-.want .lab{font-size:11px;letter-spacing:.14em;color:var(--mut);text-transform:uppercase}
-.want h3{margin:0;font-size:16px}.want p{margin:2px 0 0;font-size:13px;color:var(--mut)}
-#conv{flex:1;min-height:70px;overflow-y:auto;-webkit-mask-image:linear-gradient(transparent,#000 14px);mask-image:linear-gradient(transparent,#000 14px);display:flex;flex-direction:column;gap:8px;padding:10px 2px 4px}
-.msg{max-width:88%;padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);align-self:flex-start}
-.msg.you{align-self:flex-end;border-radius:18px 18px 6px 18px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);border-color:transparent}
-.msg small{display:block;font-size:10px;letter-spacing:.16em;opacity:.7;text-transform:uppercase}
-.msg b{display:block;font-size:16px}.msg p{margin:3px 0 0;font-size:13px;opacity:.85}
-.msg.sys{align-self:center;background:none;border:0;box-shadow:none;color:var(--mut);font-size:13px;text-align:center;padding:4px 8px}
-.msg .go{margin-top:8px;padding:7px 12px;font-size:13px}
-.fbmsg{max-width:96%;align-self:stretch}.fbmsg .row{flex-wrap:nowrap;margin-top:6px}.fbmsg button{flex:1;padding:7px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:13px}
+#talk.on{display:flex;flex-direction:column;height:60vh}
+.camwrap{position:relative;border-radius:var(--r);overflow:hidden;border:1px solid var(--line);box-shadow:var(--sh);background:#000;flex:0 0 42%;min-height:150px}
+#talk.nohist .camwrap{flex:1 1 auto}
+#cv{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.camwrap .flip{position:absolute;right:6px;top:6px;width:30px;height:30px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:15px;padding:0}
+.camwrap.live::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,transparent,var(--acc),transparent);box-shadow:0 0 14px var(--acc);animation:scanl 3.2s linear infinite;pointer-events:none}
+@keyframes scanl{from{top:0}to{top:calc(100% - 3px)}}
+.want{margin:6px 0 0;padding:6px 10px;flex:none;font-size:12px;line-height:1.3;border-radius:14px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh)}
+.want b{font-size:13px}.want span{color:var(--mut)}
+#wstat{flex:none;display:flex;gap:5px;margin:5px 0 0;overflow:hidden;white-space:nowrap;min-height:19px}
+#wstat .pill{font-size:10.5px;padding:1px 8px;margin:0}
+.convbar{flex:none;display:flex;align-items:center;justify-content:space-between;margin:6px 2px 0;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.convbar button{background:var(--card2);border:1px solid var(--line);border-radius:99px;padding:2px 12px;font-size:11px;color:var(--ink);letter-spacing:0;text-transform:none}
+#ticker{display:none;flex:none;margin:4px 2px 0;font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#talk.nohist #ticker{display:block}#talk.nohist #conv{display:none}
+#conv{flex:1 1 0;min-height:60px;overflow-y:auto;-webkit-mask-image:linear-gradient(transparent,#000 12px);mask-image:linear-gradient(transparent,#000 12px);display:flex;flex-direction:column;gap:6px;padding:8px 2px 4px;overscroll-behavior:contain}
+.msg{max-width:90%;padding:7px 11px;border-radius:16px 16px 16px 5px;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh);align-self:flex-start}
+.msg.you{align-self:flex-end;border-radius:16px 16px 5px 16px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:var(--ainK);border-color:transparent}
+.msg small{display:block;font-size:9px;letter-spacing:.16em;opacity:.7;text-transform:uppercase}
+.msg b{display:block;font-size:14px}.msg p{margin:2px 0 0;font-size:12px;opacity:.85}
+.msg.sys{align-self:center;background:none;border:0;box-shadow:none;color:var(--mut);font-size:12px;text-align:center;padding:3px 8px}
+.msg .go{margin-top:6px;padding:5px 10px;font-size:12px}
+.fbmsg{max-width:96%;align-self:stretch}.fbmsg .row{flex-wrap:nowrap;margin-top:6px}.fbmsg button{flex:1;padding:6px 4px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:12px}
+.tabs,.top{transition:transform .25s,opacity .25s}
+body.menu-off .tabs{transform:translateY(140%);opacity:0;pointer-events:none}
+body.menu-off .top{display:none}
+#grab{display:none;position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:150px;height:26px;background:none;border:0;z-index:9;padding:0}
+#grab::after{content:"";position:absolute;left:35px;right:35px;top:12px;height:5px;border-radius:3px;background:var(--mut);opacity:.75}
+body.chat.menu-off #grab{display:block}
 #dock{position:fixed;left:10px;right:10px;bottom:var(--navh);max-width:600px;margin:0 auto;padding:8px 10px 10px;background:var(--nav);border:1px solid var(--line);border-radius:28px;box-shadow:var(--sh),0 10px 30px rgba(0,0,0,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);z-index:6;display:none}
 body.chat #dock{display:block}
 .lvlb{height:3px;border-radius:2px;background:var(--card2);overflow:hidden}.lvlb i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--acc),var(--acc2))}
@@ -98,8 +107,11 @@ body.chat #dock{display:block}
 
 <!-- ============ CHAT ============ -->
 <section id="talk" class="panel on">
-<div class="camwrap" id="camwrap"><canvas id="cv" width="640" height="360"></canvas><div id="wstat"></div><button class="flip" id="wflip" aria-label="Flip camera">&#x21BB;</button></div>
-<div id="wwant" class="card want"><span class="lab">He wants</span><h3>Camera is off</h3><p>Turn it on to read what he is doing.</p></div>
+<div class="camwrap" id="camwrap"><canvas id="cv" width="640" height="360"></canvas><button class="flip" id="wflip" aria-label="Flip camera">&#x21BB;</button></div>
+<div id="wwant" class="want"><b>Camera is off</b> <span>Tap the camera button to read what he is doing.</span></div>
+<div id="wstat"></div>
+<div class="convbar"><span>Conversation</span><button id="hist" aria-label="Hide or show conversation">Hide</button></div>
+<div id="ticker"></div>
 <div id="conv" aria-live="polite"></div>
 </section>
 
@@ -186,6 +198,7 @@ body.chat #dock{display:block}
 
 <div id="fb"></div>
 
+<button id="grab" aria-label="Show menu"></button>
 <div id="dock">
 <div class="lvlb"><i id="lvl"></i></div>
 <div id="hint">Tap the mic and speak. He hears it as a cat call.</div>
@@ -218,23 +231,39 @@ function showTab(t){
   $$('.panel').forEach(p=>p.classList.toggle('on',p.id===t));
   $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   document.body.classList.toggle('chat',t==='talk');
-  window.scrollTo(0,0);if(t==='diary')renderDiary();if(t==='talk'){const c=$('#conv');c.scrollTop=c.scrollHeight;}
+  window.scrollTo(0,0);if(t==='diary')renderDiary();
+  if(t==='talk'){menuShow();const c=$('#conv');c.scrollTop=c.scrollHeight;}else{clearTimeout(menuT);menuSet(true);}
 }
+/* ---------- menu auto-hide + layout ---------- */
+let menuT=null;
+function layout(){const t=$('#talk');if(!t.classList.contains('on')||!document.body.classList.contains('chat'))return;
+  const off=document.body.classList.contains('menu-off'),dock=$('#dock'),nav=off?30:$('.tabs').offsetHeight+16;
+  dock.style.bottom=nav+'px';t.style.height='auto';const top=t.getBoundingClientRect().top;
+  t.style.height=Math.max(240,window.innerHeight-top-dock.offsetHeight-nav-10)+'px';}
+function menuSet(on){document.body.classList.toggle('menu-off',!on);layout();}
+function menuShow(){menuSet(true);clearTimeout(menuT);if(document.body.classList.contains('chat'))menuT=setTimeout(()=>menuSet(false),4500);}
+['pointerdown','touchstart'].forEach(ev=>{$('.tabs').addEventListener(ev,()=>menuShow(),{passive:true});$('.top').addEventListener(ev,()=>menuShow(),{passive:true});});
+$('#grab').onclick=menuShow;window.addEventListener('resize',layout);window.addEventListener('orientationchange',()=>setTimeout(layout,200));
+/* ---------- conversation history toggle ---------- */
+const hv=store('ct_hist');let showHist=(hv===null||hv===undefined)?true:!!hv;
+function applyHist(){$('#talk').classList.toggle('nohist',!showHist);$('#hist').textContent=showHist?'Hide':'Show';const c=$('#conv');c.scrollTop=c.scrollHeight;layout();}
+$('#hist').onclick=()=>{showHist=!showHist;store('ct_hist',showHist);applyHist();};
 /* ---------- theme ---------- */
-const THEMES=['amber','neon','clean','robot'];let ACC='#00e5ff';
+const THEMES=['amber','neon','clean','robot'];let ACC='#00e5ff',ACC2='#ff2bd6';
 function applyTheme(t,save){if(!THEMES.includes(t))t='neon';document.documentElement.dataset.theme=t;if(save)store('ct_theme',t);
-  ACC=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#ffb347';
+  ACC=getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#ffb347';ACC2=getComputedStyle(document.documentElement).getPropertyValue('--acc2').trim()||'#ff7a59';
   $$('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.th===t));}
 $$('#themes button').forEach(b=>b.onclick=()=>applyTheme(b.dataset.th,true));
 /* ---------- chat log ---------- */
 function chat(who,title,sub,reply){
-  const c=$('#conv'),d=document.createElement('div');d.className='msg '+who;
+  const c=$('#conv'),d=document.createElement('div');d.className='msg '+who;const stick=c.scrollHeight-c.scrollTop-c.clientHeight<160;
+  $('#ticker').textContent=(who==='you'?'You: ':who==='him'?'Cat: ':'')+title;
   if(who==='sys'){d.textContent=title;}
   else{const l=document.createElement('small');l.textContent=who==='you'?'You':'Cat';d.appendChild(l);
     const b=document.createElement('b');b.textContent=title;d.appendChild(b);
     if(sub){const p=document.createElement('p');p.textContent=sub;d.appendChild(p);}
     if(reply&&SOUNDS[reply]){const g=document.createElement('button');g.className='go';g.textContent='▶ Reply: '+SOUNDS[reply].n;g.onclick=()=>{playSound(reply);chat('you','Replied: '+SOUNDS[reply].n);};d.appendChild(g);}}
-  c.appendChild(d);while(c.children.length>40)c.firstChild.remove();c.scrollTop=c.scrollHeight;}
+  c.appendChild(d);while(c.children.length>40)c.firstChild.remove();if(stick||who==='you'){c.scrollTop=c.scrollHeight;requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}}
 $$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 function segs(id,cb){$$('#'+id+' button').forEach(b=>b.onclick=()=>{$$('#'+id+' button').forEach(x=>x.setAttribute('aria-pressed',x===b));cb&&cb(b);});}
 
@@ -336,7 +365,7 @@ function showFb(msg){
   FBEL=f;f.innerHTML='<div></div><div class="row"><button data-r="pos">👍 Liked</button><button data-r="neu">😐 Ignored</button><button data-r="neg">👎 Didn\'t like</button></div>';f.firstChild.textContent=msg;
   const gone=()=>{if(f.classList.contains('fbmsg'))f.remove();else f.style.display='none';};
   f.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{if(pend){pend.auto=false;rate(b.dataset.r);}f.firstChild.textContent='Saved. Thanks!';setTimeout(gone,900);});
-  if(inChat)$('#conv').scrollTop=$('#conv').scrollHeight;
+  if(inChat){const c=$('#conv');c.scrollTop=c.scrollHeight;requestAnimationFrame(()=>{c.scrollTop=c.scrollHeight;});}
   clearTimeout(fbTimer);fbTimer=setTimeout(gone,16000);}
 function stimulus(id,label){
   logAdd('Played',label);pend={id,label,t0:Date.now(),cat:null,auto:false};
@@ -455,25 +484,43 @@ $('#blis').onclick=()=>{LISTEN=!LISTEN;if(LISTEN)chat('sys','Listening for him. 
 $('#bauto').onclick=()=>{autoReply=!autoReply;chat('sys',autoReply?'Auto reply on: I will answer his calls with a matching cat sound.':'Auto reply off.');updUI();};
 
 /* ---------- watch (camera) ---------- */
-const W={running:false,stream:null,facing:'environment',model:null,modelState:'none',buf:[],box:null,miss:99,vd:null,as:null,busy:false,prev:null,timers:[],last:null,lastChat:0};
+const W={running:false,stream:null,facing:'environment',model:null,modelState:'none',buf:[],box:null,miss:99,vd:null,as:null,busy:false,prev:null,timers:[],last:null,lastChat:0,sb:null,mbox:null,mt:0,head:1,scx:null};
 const SM=document.createElement('canvas');SM.width=64;SM.height=48;const sx=SM.getContext('2d',{willReadFrequently:true});
 const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');
 function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);});}
 async function loadModel(){
   if(W.modelState!=='none')return;W.modelState='loading';stat();
-  try{if(!window.tf)await loadScript('lib/tf.min.js');if(!window.cocoSsd)await loadScript('lib/coco-ssd.min.js');W.model=await cocoSsd.load({base:'lite_mobilenet_v2'});W.modelState='ready';}
+  try{if(!window.tf)await loadScript('lib/tf.min.js');if(!window.cocoSsd)await loadScript('lib/coco-ssd.min.js');try{W.model=await cocoSsd.load({base:'lite_mobilenet_v2',modelUrl:'model/model.json'});}catch(e1){W.model=await cocoSsd.load({base:'lite_mobilenet_v2'});}W.modelState='ready';}
   catch(e){W.modelState='failed';}stat();
 }
 function stat(){
-  const m={none:'',loading:'Loading cat finder (needs internet the first time)…',ready:'Cat finder ready',failed:'Cat finder offline: using motion only'}[W.modelState];
+  const m={none:'',loading:'Loading cat finder…',ready:'',failed:'Cat finder offline'}[W.modelState];
   const last=W.buf[W.buf.length-1];
-  $('#wstat').innerHTML=(m?`<span class="pill chip">${m}</span>`:'')+(last?`<span class="pill chip">${last.present?'Cat in view':(W.modelState==='ready'?'No cat in view':'Movement '+(last.motion>.02?'yes':'low'))}</span><span class="pill chip">Motion ${Math.round(Math.min(1,last.motion*8)*100)}%</span>`:'');
+  $('#wstat').innerHTML=(last?`<span class="pill">${last.present?'Cat in view':(W.modelState==='ready'?'No cat in view':'Movement '+(last.motion>.02?'yes':'low'))}</span><span class="pill">Motion ${Math.round(Math.min(1,last.motion*8)*100)}%</span>`:'')+(m?`<span class="pill">${m}</span>`:'');
 }
+/* tracking overlay: joined lines and dots, drawn on the cat's box (a guide, not an exact pose) */
+const SK={side:{pts:{nose:[1,.34],eye:[.9,.22],earA:[.9,.02],earB:[.78,.04],neck:[.76,.4],sh:[.66,.46],spine:[.46,.4],hip:[.28,.44],tb:[.2,.4],t1:[.09,.22],tt:[0,.06],fe:[.68,.72],fp:[.7,.97],he:[.3,.72],hp:[.26,.97]},
+  edges:[['nose','eye'],['eye','earA'],['eye','earB'],['earB','neck'],['nose','neck'],['neck','sh'],['sh','spine'],['spine','hip'],['hip','tb'],['tb','t1'],['t1','tt'],['sh','fe'],['fe','fp'],['hip','he'],['he','hp']]},
+ up:{pts:{nose:[.5,.16],earA:[.34,0],earB:[.66,0],neck:[.5,.3],shA:[.3,.44],shB:[.7,.44],spine:[.5,.62],hipA:[.34,.82],hipB:[.66,.82],pawA:[.3,1],pawB:[.7,1],tb:[.78,.88],tt:[1,.7]},
+  edges:[['earA','nose'],['earB','nose'],['nose','neck'],['neck','shA'],['neck','shB'],['neck','spine'],['spine','hipA'],['spine','hipB'],['hipA','pawA'],['hipB','pawB'],['hipB','tb'],['tb','tt']]}};
+function drawCat(g,c,b,al){
+  const[bx,by,bw,bh]=b,side=bw>=bh*.95,M=side?SK.side:SK.up;
+  const P=k=>{const[u,v]=M.pts[k];const x=side&&W.head<0?1-u:u;return[bx+x*bw,by+v*bh];};
+  g.save();g.globalAlpha=al;g.lineCap='round';g.lineJoin='round';g.shadowColor=ACC;g.shadowBlur=12;
+  const L=Math.min(bw,bh)*.16;g.strokeStyle=ACC;g.lineWidth=Math.max(3,c.width/200);g.beginPath();
+  [[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(([x,y,dx,dy])=>{g.moveTo(x+dx*L,y);g.lineTo(x,y);g.lineTo(x,y+dy*L);});g.stroke();
+  g.strokeStyle=ACC2;g.shadowColor=ACC2;g.lineWidth=Math.max(3,c.width/170);g.beginPath();
+  M.edges.forEach(([p,q])=>{const A=P(p),B=P(q);g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);});g.stroke();
+  g.shadowBlur=0;const r=Math.max(4,c.width/125);
+  Object.keys(M.pts).forEach(k=>{const[x,y]=P(k);g.beginPath();g.arc(x,y,r,0,7);g.fillStyle='#fff';g.fill();g.lineWidth=2;g.strokeStyle=ACC;g.stroke();});
+  g.restore();}
 function drawLoop(){
   if(!W.running)return;const c=$('#cv'),g=c.getContext('2d');
   if(vid.videoWidth){if(c.width!==vid.videoWidth){c.width=vid.videoWidth;c.height=vid.videoHeight;}g.drawImage(vid,0,0);
-    if(W.box&&W.miss<3){const[bx,by,bw,bh]=W.box,L=Math.min(bw,bh)*.22;g.strokeStyle=ACC;g.lineWidth=Math.max(4,c.width/140);g.lineCap='round';g.lineJoin='round';g.beginPath();
-      [[bx,by,1,1],[bx+bw,by,-1,1],[bx,by+bh,1,-1],[bx+bw,by+bh,-1,-1]].forEach(([x,y,dx,dy])=>{g.moveTo(x+dx*L,y);g.lineTo(x,y);g.lineTo(x,y+dy*L);});g.stroke();}}
+    let tg=null;const now=Date.now();if(W.box&&W.miss<3)tg=W.box;else if(W.mbox&&now-W.mt<900)tg=W.mbox;
+    if(tg){if(!W.sb||now-W.sbT>1200)W.sb=tg.slice();else for(let i=0;i<4;i++)W.sb[i]+=(tg[i]-W.sb[i])*.25;
+      const cx=tg[0]+tg[2]/2;if(W.scx==null)W.scx=cx;else if(Math.abs(cx-W.scx)>6){W.head=cx>W.scx?1:-1;W.scx=cx;}W.sbT=now;}
+    if(W.sb&&now-W.sbT<700)drawCat(g,c,W.sb,now-W.sbT>300?.5:1);}
   requestAnimationFrame(drawLoop);
 }
 async function detectLoop(){
@@ -488,7 +535,8 @@ function sample(){
   for(let i=0;i<gray.length;i++)gray[i]=(d[i*4]*77+d[i*4+1]*150+d[i*4+2]*29)>>8;
   let x0=0,y0=0,x1=64,y1=48;const useBox=W.model&&W.box&&W.miss<3,vw=vid.videoWidth,vh=vid.videoHeight;
   if(useBox){const[b0,b1,bw,bh]=W.box;x0=Math.max(0,Math.floor(b0/vw*64));y0=Math.max(0,Math.floor(b1/vh*48));x1=Math.min(64,Math.ceil((b0+bw)/vw*64));y1=Math.min(48,Math.ceil((b1+bh)/vh*48));}
-  let sum=0,n=0;if(W.prev){for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*64+x;sum+=Math.abs(gray[i]-W.prev[i]);n++;}}
+  let sum=0,n=0,mn=64,mx=-1,my0=48,my1=-1,cnt=0;if(W.prev){for(let y=y0;y<y1;y++)for(let x=x0;x<x1;x++){const i=y*64+x,df=Math.abs(gray[i]-W.prev[i]);sum+=df;n++;if(df>28){cnt++;if(x<mn)mn=x;if(x>mx)mx=x;if(y<my0)my0=y;if(y>my1)my1=y;}}}
+  if(!useBox&&cnt>8){const px=(mx-mn+3)/64*vw,py=(my1-my0+3)/48*vh;W.mbox=[Math.max(0,(mn-1)/64*vw),Math.max(0,(my0-1)/48*vh),Math.max(px,vw*.12),Math.max(py,vh*.12)];W.mt=Date.now();}
   W.prev=gray;const motion=n?sum/n/255:0;
   const present=W.modelState==='ready'?!!useBox:motion>.015;
   const area=useBox?(W.box[2]*W.box[3])/(vw*vh):0,cx=useBox?(W.box[0]+W.box[2]/2)/vw:.5,asp=useBox?W.box[2]/W.box[3]:1;
@@ -514,23 +562,22 @@ function interpret(){
   else if(m10<.012&&asp>1.25){st='Resting';want='Comfortable and content. Wants to be left alone.';tip='Let him rest. A slow blink from a distance is fine.';}
   else if(m3<.025){st='Sitting alert, watching';want='Something has his attention: you, a window or a sound.';tip='Follow his gaze. Offer Cat TV if it is prey.';}
   else{st='Moving around';want='Awake and exploring.';tip='Watch for pacing or calling.';}
-  $('#wwant').innerHTML='<span class="lab">Camera reads · '+conf+' confidence</span><h3></h3><p></p>';
-  $('#wwant h3').textContent=st;$('#wwant p').textContent=want;
+  $('#wwant').innerHTML='<b></b> <span></span>';$('#wwant b').textContent=st+' · ';$('#wwant span').textContent=want+' ('+conf+' confidence)';
   if(W.last!==st){W.last=st;logAdd('Camera',st+' — '+want);
     if(Date.now()-W.lastChat>6000){W.lastChat=Date.now();chat('him',st,want+' '+tip,play);}}
 }
 async function startWatch(){
   try{W.stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:W.facing,width:{ideal:640},height:{ideal:480}},audio:false});}
   catch(e){chat('sys','Camera blocked. Allow the camera for Cat Talk in your phone settings and try again.');return;}
-  vid.srcObject=W.stream;await vid.play().catch(()=>{});W.running=true;W.buf=[];W.prev=null;W.box=null;W.miss=99;
-  $('#camwrap').classList.add('live');chat('sys','Camera on. Finding him… the cat finder needs internet the first time.');
+  vid.srcObject=W.stream;await vid.play().catch(()=>{});W.running=true;W.buf=[];W.prev=null;W.box=null;W.miss=99;W.sb=null;W.mbox=null;W.head=1;W.scx=null;
+  $('#camwrap').classList.add('live');chat('sys','Camera on. Finding him…');
   drawLoop();detectLoop();W.timers=[setInterval(sample,200),setInterval(interpret,1000)];loadModel();
   if(NA&&NA.keepScreenOn)NA.keepScreenOn(true);syncMic();
 }
 function stopWatch(){W.running=false;W.timers.forEach(clearInterval);W.timers=[];
   if(W.stream)W.stream.getTracks().forEach(t=>t.stop());W.stream=null;W.last=null;
   $('#camwrap').classList.remove('live');$('#wstat').innerHTML='';camIdle();syncMic();
-  $('#wwant').innerHTML='<span class="lab">He wants</span><h3>Camera is off</h3><p>Turn it on to read what he is doing.</p>';
+  $('#wwant').innerHTML='<b>Camera is off</b> <span>Tap the camera button to read what he is doing.</span>';
   if(NA&&NA.keepScreenOn&&!tvRun&&!ambOn)NA.keepScreenOn(false);}
 function camIdle(){const c=$('#cv'),g=c.getContext('2d');c.width=640;c.height=360;g.fillStyle='#0b0f1a';g.fillRect(0,0,640,360);g.fillStyle='rgba(255,255,255,.55)';g.font='24px system-ui,sans-serif';g.textAlign='center';g.fillText('Camera is off. Tap the camera button.',320,186);}
 $('#bcam').onclick=()=>W.running?stopWatch():startWatch();
@@ -626,8 +673,8 @@ let blinking=false;$('#blinkGo').onclick=()=>{if(blinking)return;blinking=true;c
   [[0,'Look at your cat softly.',()=>lid.classList.remove('shut')],[2500,'Close your eyes slowly…',()=>lid.classList.add('shut')],[4300,'Hold. Count to two.',()=>{}],[6300,'Open slowly…',()=>lid.classList.remove('shut')],[8300,'Now look away gently. Watch for a blink back.',()=>{}],[11500,'Done. Try again in a minute.',()=>{blinking=false;}]].forEach(([t,msg,fn])=>setTimeout(()=>{m.textContent=msg;fn();},t));};
 
 /* ---------- init ---------- */
-applyTheme(store('ct_theme')||'neon');setLang();camIdle();updUI();
-document.body.classList.add('chat');
+applyTheme(store('ct_theme')||'neon');setLang();camIdle();updUI();applyHist();
+document.body.classList.add('chat');menuShow();setTimeout(layout,80);window.addEventListener('load',layout);
 chat('sys','Tap the mic and speak: he hears it as a cat call. Turn on the camera and listening to see what he says and wants. These are rough guesses.');
 </script>
 </body>

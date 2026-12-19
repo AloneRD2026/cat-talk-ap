@@ -13,6 +13,14 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
+      - name: Bundle cat-finder model (works offline)
+        continue-on-error: true
+        run: |
+          mkdir -p app/src/main/assets/model && cd app/src/main/assets/model
+          B=https://storage.googleapis.com/tfjs-models/savedmodel/ssdlite_mobilenet_v2
+          curl -fsSL "$B/model.json" -o model.json
+          for f in $(python3 -c "import json;[print(p) for g in json.load(open('model.json'))['weightsManifest'] for p in g['paths']]"); do curl -fsSL "$B/$f" -o "$f"; done
+          ls -la
       - run: gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
@@ -22,6 +30,6 @@ jobs:
         run: |
           mkdir /tmp/out && cp app/build/outputs/apk/debug/app-debug.apk "/tmp/out/Cat Talk.apk"
           git config user.name github-actions && git config user.email actions@github.com
-          git checkout --orphan apk && git rm -rf . -q
+          git checkout --orphan apk && git rm -rf . -q && git clean -fdxq
           cp "/tmp/out/Cat Talk.apk" . && git add . && git commit -qm "APK" 
           git push -f origin apk
