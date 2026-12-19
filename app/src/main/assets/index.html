@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cat Talk</title>
+<meta name="claude:search" content="Cat Talk is a mobile-friendly app for communicating with a cat using cat-like sounds and body language. Tabs let you play meow, trill, chirp and purr sounds, learn gestures such as the slow blink, decode your cat's mood from tail, ear, eye and sound signals, and listen through the microphone to classify a meow. Warm dark theme, large buttons. Also known as a cat translator or cat language guide.">
+<style>
+:root{--bg:#17130f;--card:#241d17;--card2:#2e251d;--ink:#f6ece0;--mut:#b5a594;--acc:#ffb347;--acc2:#ff7a59;--ok:#8fd694;--bad:#ff8a80;--line:#3a2f25}
+@media (prefers-color-scheme:light){:root{--bg:#fbf4ea;--card:#fff;--card2:#f5eadb;--ink:#2a2018;--mut:#7a6a58;--acc:#d9780a;--acc2:#d9482b;--ok:#2f8a3a;--bad:#c0392b;--line:#e8d9c4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding-bottom:84px}
+.wrap{max-width:560px;margin:0 auto;padding:16px}
+h1{font-size:24px;margin:4px 0 2px}h2{font-size:18px;margin:18px 0 8px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 12px}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🐱 Cat Talk</h1>
+<p class="sub">Use sounds and body language cats really use. It's a guide, not a word-for-word translator: cats don't have a human-style language.</p>
+
+<style>
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);z-index:5}
+.tabs button{flex:1;padding:10px 4px 12px;background:none;border:0;font-size:12px;color:var(--mut)}
+.tabs button span{display:block;font-size:22px}
+.tabs button[aria-selected=true]{color:var(--acc);font-weight:600}
+.panel{display:none}.panel.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card2)}
+.seg button[aria-pressed=true]{background:var(--acc);color:#1b1208;border-color:var(--acc);font-weight:600}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;background:var(--card2);font-size:12px;color:var(--mut)}
+</style>
+
+<!-- TALK -->
+<section id="talk" class="panel on">
+<style>
+.snd{display:grid;grid-template-columns:56px 1fr;gap:12px;align-items:center;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0}
+.snd .ic{font-size:30px;width:56px;height:56px;border-radius:14px;background:var(--card2);display:grid;place-items:center}
+.snd b{display:block}.snd small{color:var(--mut)}
+.snd.play{border-color:var(--acc);box-shadow:0 0 0 2px color-mix(in srgb,var(--acc) 30%,transparent)}
+</style>
+<h2>Talk to your cat</h2>
+<div class="seg row" id="vol" role="group" aria-label="Volume">
+<button data-v="0.25" aria-pressed="false">Quiet</button><button data-v="0.5" aria-pressed="true">Normal</button><button data-v="0.9" aria-pressed="false">Loud</button>
+</div>
+<p class="sub" style="margin-top:8px">Start quiet and watch the ears. Soft sounds, one at a time, from a few feet away.</p>
+<div id="sounds"></div>
+</section>
+
+<!-- GESTURES -->
+<section id="gest" class="panel">
+<style>
+.eyebox{display:grid;place-items:center;padding:8px 0}
+.eye{position:relative;width:200px;height:96px;border-radius:50%;background:#f4efe6;overflow:hidden;border:3px solid #6b5a46}
+.iris{position:absolute;left:50%;top:50%;width:70px;height:70px;margin:-35px;border-radius:50%;background:radial-gradient(circle,#111 0 22%,#d9a521 24% 100%)}
+.iris::after{content:"";position:absolute;left:50%;top:6%;bottom:6%;width:12px;margin-left:-6px;border-radius:50%;background:#111}
+.lid{position:absolute;left:0;right:0;top:0;height:0;background:#8a6a48;transition:height 1.8s ease-in-out}
+.lid.shut{height:100%}
+#blinkMsg{text-align:center;font-weight:600;min-height:26px}
+.g h3{margin:0 0 4px;font-size:16px}.g p{margin:4px 0;font-size:14px}.g .m{color:var(--mut)}
+.avoid{border-color:#5a2f2a}.avoid h3{color:var(--bad)}
+</style>
+<h2>Slow-blink trainer</h2>
+<div class="card">
+<div class="eyebox"><div class="eye"><div class="iris"></div><div class="lid" id="lid"></div></div></div>
+<div id="blinkMsg">Face your cat, relaxed.</div>
+<button id="blinkGo" class="snd" style="grid-template-columns:1fr;text-align:center;font-weight:600">Guide me through a slow blink</button>
+</div>
+<h2>Gestures cats understand</h2>
+<div id="gcards"></div>
+</section>
+
+<!-- DECODE -->
+<section id="dec" class="panel">
+<style>
+.opt{display:flex;flex-wrap:wrap;gap:6px}
+.opt button{padding:7px 11px;border-radius:99px;border:1px solid var(--line);background:var(--card2);font-size:14px}
+.opt button[aria-pressed=true]{background:var(--acc);color:#1b1208;border-color:var(--acc);font-weight:600}
+.bar{height:8px;border-radius:9px;background:var(--card2);overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2))}
+.res h3{margin:0 0 4px}.res ul{margin:6px 0;padding-left:18px}
+.go{padding:10px 14px;border-radius:12px;border:0;background:var(--acc);color:#1b1208;font-weight:600}
+</style>
+<h2>What is my cat saying?</h2>
+<p class="sub">Tap everything you can see and hear right now. More signals give a better read.</p>
+<div id="groups"></div>
+<div id="result" class="card res" hidden></div>
+<button id="clear" class="go" style="background:var(--card2);color:var(--ink);border:1px solid var(--line)">Clear</button>
+</section>
+
+<!-- LISTEN -->
+<section id="lis" class="panel">
+<style>
+.meter{height:14px;border-radius:9px;background:var(--card2);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .05s}
+.ev{border-top:1px solid var(--line);padding:10px 0}.ev:first-child{border-top:0}.ev b{display:block}.ev small{color:var(--mut)}
+#lmsg{color:var(--mut);font-size:14px}
+</style>
+<h2>Listen to your cat</h2>
+<p class="sub">Uses the microphone to measure each meow (length, pitch, rise or fall) and gives a rough guess. Nothing is recorded or uploaded.</p>
+<div class="card">
+<button id="lgo" class="go" style="width:100%">🎙️ Start listening</button>
+<div class="meter" style="margin-top:12px"><i id="lvl"></i></div>
+<p id="lmsg">Not listening.</p>
+</div>
+<div class="card" id="events"><span class="sub">Heard sounds will appear here.</span></div>
+</section>
+</div>
+
+<nav class="tabs" role="tablist">
+<button role="tab" data-t="talk" aria-selected="true"><span>🔊</span>Talk</button>
+<button role="tab" data-t="gest" aria-selected="false"><span>👁️</span>Gestures</button>
+<button role="tab" data-t="dec" aria-selected="false"><span>🧩</span>Decode</button>
+<button role="tab" data-t="lis" aria-selected="false"><span>🎙️</span>Listen</button>
+</nav>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+
+/* ---------- tabs ---------- */
+function showTab(t){
+  $$('.panel').forEach(p=>p.classList.toggle('on',p.id===t));
+  $$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  window.scrollTo(0,0);
+}
+$$('.tabs button').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+
+/* ---------- audio synth ---------- */
+let AC=null,vol=0.5;
+function ctx(){ if(!AC){ AC=new (window.AudioContext||window.webkitAudioContext)(); } if(AC.state==='suspended')AC.resume(); return AC; }
+function ramp(param,pts,t0,dur){ // pts: [[0..1, value]]
+  param.setValueAtTime(pts[0][1],t0);
+  for(let i=1;i<pts.length;i++) param.linearRampToValueAtTime(pts[i][1],t0+pts[i][0]*dur);
+}
+function voice(t0,{dur,f0,f1,f2,vib=0,vibD=0,saw=true,g=1}){
+  const a=ctx(),o=a.createOscillator();o.type=saw?'sawtooth':'triangle';
+  ramp(o.frequency,f0,t0,dur);
+  if(vib){const l=a.createOscillator(),lg=a.createGain();l.frequency.value=vib;lg.gain.value=vibD;l.connect(lg).connect(o.frequency);l.start(t0);l.stop(t0+dur+.1);}
+  const mix=a.createGain(),env=a.createGain();
+  [[f1,3,1],[f2,6,.55]].forEach(([pts,q,gain])=>{const b=a.createBiquadFilter();b.type='bandpass';b.Q.value=q;ramp(b.frequency,pts,t0,dur);const gg=a.createGain();gg.gain.value=gain;o.connect(b).connect(gg).connect(mix);});
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=5500;
+  mix.connect(lp).connect(env).connect(a.destination);
+  const pk=0.9*vol*g;
+  env.gain.setValueAtTime(0.0001,t0);env.gain.exponentialRampToValueAtTime(pk,t0+Math.min(.06,dur*.2));
+  env.gain.setValueAtTime(pk,t0+dur*.6);env.gain.exponentialRampToValueAtTime(0.0001,t0+dur);
+  o.start(t0);o.stop(t0+dur+.05);
+}
+function meow(t0){voice(t0,{dur:.85,f0:[[0,480],[.25,700],[.6,580],[1,420]],f1:[[0,420],[.3,780],[1,450]],f2:[[0,1300],[.3,2300],[1,1000]],vib:6,vibD:9,g:1.4});}
+function mew(t0){voice(t0,{dur:.5,f0:[[0,880],[.35,1180],[1,900]],f1:[[0,700],[.4,1050],[1,800]],f2:[[0,2400],[.4,3000],[1,2500]],vib:7,vibD:14,g:1.2});}
+function mrrp(t0){voice(t0,{dur:.38,f0:[[0,420],[1,640]],f1:[[0,500],[1,800]],f2:[[0,1400],[1,2000]],vib:26,vibD:70,g:1.4});}
+function chirp(t0){for(let i=0;i<3;i++)voice(t0+i*.15,{dur:.11,f0:[[0,750],[1,1350]],f1:[[0,900],[1,1500]],f2:[[0,2200],[1,3000]],saw:false,g:1.2});}
+function chatter(t0){for(let i=0;i<7;i++)voice(t0+i*.085,{dur:.05,f0:[[0,1000],[1,900]],f1:[[0,1600],[1,1400]],f2:[[0,3200],[1,3000]],g:1.1});}
+function purr(t0){
+  const a=ctx(),dur=3.2,n=a.sampleRate*dur,buf=a.createBuffer(1,n,a.sampleRate),d=buf.getChannelData(0);
+  let last=0;for(let i=0;i<n;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.5;}
+  const s=a.createBufferSource();s.buffer=buf;
+  const lp=a.createBiquadFilter();lp.type='lowpass';lp.frequency.value=260;
+  const am=a.createGain();am.gain.value=.5;
+  const l=a.createOscillator(),lg=a.createGain();l.frequency.value=25;lg.gain.value=.5;l.connect(lg).connect(am.gain);
+  const env=a.createGain();env.gain.setValueAtTime(.0001,t0);env.gain.exponentialRampToValueAtTime(Math.max(.02,vol*.9),t0+.6);env.gain.setValueAtTime(Math.max(.02,vol*.9),t0+dur-.8);env.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  s.connect(lp).connect(am).connect(env).connect(a.destination);
+  s.start(t0);l.start(t0);s.stop(t0+dur);l.stop(t0+dur);
+}
+function dinner(t0){mew(t0);mew(t0+.7);mrrp(t0+1.4);}
+const SOUNDS={
+  meow:{ic:'😺',n:'Friendly meow',w:'A calm "hi, I see you." Cats mostly meow at people, not at each other.',f:meow,d:900},
+  mrrp:{ic:'🌀',n:'Trill / mrrp',w:'Greeting. Mother cats trill to say "follow me". Use when your cat walks in.',f:mrrp,d:450},
+  chirp:{ic:'🐦',n:'Chirp',w:'Short rising chirps invite attention and play. Good for getting a look.',f:chirp,d:600},
+  mew:{ic:'🍼',n:'Kitten mew',w:'High and soft. Reads as "come here, I will care for you". Use gently.',f:mew,d:600},
+  dinner:{ic:'🥣',n:'Dinner call',w:'Two mews and a trill. Pair it with the same routine each time so it means something.',f:dinner,d:1900},
+  chatter:{ic:'🪟',n:'Hunting chatter',w:'The "ek-ek-ek" cats make at birds. Play cue: use with a wand toy.',f:chatter,d:800},
+  purr:{ic:'💤',n:'Purr',w:'Calm, content. An approximation to set a relaxed mood. Skip it if your cat is stressed.',f:purr,d:3300}
+};
+function playSound(id){const s=SOUNDS[id];try{const a=ctx();s.f(a.currentTime+.03);}catch(e){return;}
+  const el=document.querySelector('[data-snd="'+id+'"]');if(el){el.classList.add('play');setTimeout(()=>el.classList.remove('play'),s.d);}}
+$('#sounds').innerHTML=Object.entries(SOUNDS).map(([id,s])=>`<button class="snd" data-snd="${id}"><span class="ic">${s.ic}</span><span><b>${s.n}</b><small>${s.w}</small></span></button>`).join('');
+$$('[data-snd]').forEach(b=>b.onclick=()=>playSound(b.dataset.snd));
+$$('#vol button').forEach(b=>b.onclick=()=>{vol=+b.dataset.v;$$('#vol button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+
+/* ---------- gestures ---------- */
+const GEST=[
+ ['😌','Slow blink','Look softly, close your eyes for about 2 seconds, open slowly.','Cat version of a smile: "I trust you." Cats often blink back.'],
+ ['☝️','Finger nose-greeting','Hold one finger out at nose height, a few inches away. Let your cat come to you.','Mimics a cat nose-touch. A sniff or head bump means hello.'],
+ ['🙈','Look away','Soften your gaze and glance to the side or at the floor.','Direct staring is a challenge in cat language. Looking away says "no threat".'],
+ ['🧎','Get low and sideways','Sit or crouch, turn your body slightly to the side, stay small.','Less looming, more inviting. Good for shy or new cats.'],
+ ['🤲','Back-of-hand offer','Rest a loose hand low and still. Don\'t reach for the head.','Gives the cat control of the contact.'],
+ ['🫳','Cheek and chin scratch','Scratch under the chin, cheeks and base of ears. Stop if the tail lashes or skin ripples.','These are the places cats groom each other.'],
+ ['🎣','Wand-toy hunt','Move the toy away from your cat like prey: slow, stop, dart, then let it catch.','Play is how cats bond and burn off energy. Use toys, not hands.']
+];
+const AVOID=[
+ ['🚫','Don\'t do these','Stare at your cat; loom over it or grab it from above; touch the belly uninvited (rolling over often means trust, not "pet me"); shout or hiss; hold a cat that is struggling.']
+];
+$('#gcards').innerHTML=GEST.map(g=>`<div class="card g"><h3>${g[0]} ${g[1]}</h3><p>${g[2]}</p><p class="m">${g[3]}</p></div>`).join('')+AVOID.map(g=>`<div class="card g avoid"><h3>${g[0]} ${g[1]}</h3><p>${g[3]||g[2]}</p></div>`).join('');
+let blinking=false;
+$('#blinkGo').onclick=()=>{
+  if(blinking)return;blinking=true;const m=$('#blinkMsg'),lid=$('#lid');
+  const steps=[[0,'Look at your cat softly.',()=>lid.classList.remove('shut')],[2500,'Close your eyes slowly…',()=>lid.classList.add('shut')],[4300,'Hold. Count to two.',()=>{}],[6300,'Open slowly…',()=>lid.classList.remove('shut')],[8300,'Now look away gently. Watch for a blink back.',()=>{}],[11500,'Done. Try again in a minute.',()=>{blinking=false;}]];
+  steps.forEach(([t,msg,fn])=>setTimeout(()=>{m.textContent=msg;fn();},t));
+};
+
+/* ---------- decode ---------- */
+const MOODS={
+ calm:{n:'Relaxed and content',do:['Slow-blink and keep your voice low','Let it rest. Skip petting unless it asks','Stay nearby; no sudden moves'],snd:'purr',no:'Waking it or picking it up.'},
+ friendly:{n:'Friendly, greeting you',do:['Slow-blink back','Offer a finger at nose height','Say hi softly'],snd:'mrrp',no:'Staring or grabbing.'},
+ play:{n:'Playful or in hunting mode',do:['Bring out a wand toy and let it "catch" prey','Use short chirps','Keep sessions to 5 to 10 minutes'],snd:'chirp',no:'Using hands or feet as prey.'},
+ want:{n:'Wants something (food, attention, a door)',do:['Check the bowl, litter box, water and doors','Answer with a soft meow','Keep feeding times steady'],snd:'meow',no:'Shouting back or rewarding nonstop yowling.'},
+ anxious:{n:'Stressed or unsure',do:['Give space; look away and keep still','Lower your voice, dim noise','Make sure it has a hiding spot'],snd:null,no:'Approaching, petting, loud sounds.'},
+ fear:{n:'Scared and defensive',do:['Back off calmly and let it retreat','Stay quiet; no sounds or eye contact','Remove the trigger if you can'],snd:null,no:'Reaching in, cornering, or "comforting" it by touch.'},
+ angry:{n:'Irritated or overstimulated',do:['Stop touching and walk away calmly','Give it time before trying again'],snd:null,no:'Continuing to pet. Watch for a swat or bite.'}
+};
+const GROUPS=[
+ ['Tail',[['Up, curved tip',{friendly:3,calm:1}],['Up and puffed',{fear:2,angry:2}],['Low or tucked',{fear:3,anxious:1}],['Tip twitching',{play:1,anxious:1}],['Slow sway',{play:1}],['Wrapped around you',{friendly:2}],['Lashing or thumping',{angry:3}]]],
+ ['Ears',[['Forward',{friendly:1,play:1,calm:1}],['Sideways "airplane"',{anxious:2,fear:1}],['Flat back',{fear:2,angry:2}],['Swiveling',{play:1,anxious:1}]]],
+ ['Eyes',[['Slow blinks',{friendly:3,calm:2}],['Half closed',{calm:3}],['Wide, dilated',{play:2,fear:2}],['Hard stare, narrow',{angry:3}]]],
+ ['Body',[['Loaf or curled up',{calm:3}],['Kneading',{calm:3}],['Rubbing on you',{friendly:3,want:1}],['Rolled over, belly up',{friendly:2,calm:1}],['Butt-wiggle crouch',{play:3}],['Arched, sideways',{fear:2,play:1}],['Hunched, tense',{anxious:3,fear:1}]]],
+ ['Sound',[['Soft meow or mrrp',{friendly:2,want:1}],['Loud, insistent meow',{want:3,anxious:1}],['Chirp or trill',{friendly:2,play:2}],['Chatter at window',{play:2}],['Long low yowl',{anxious:2,angry:1,want:1}],['Hiss, growl, spit',{fear:3,angry:3}],['Purring',{calm:3,friendly:1}]]]
+];
+const sel=new Set();
+$('#groups').innerHTML=GROUPS.map((g,gi)=>`<div class="card"><b>${g[0]}</b><div class="opt" style="margin-top:8px">${g[1].map((o,oi)=>`<button data-k="${gi}-${oi}" aria-pressed="false">${o[0]}</button>`).join('')}</div></div>`).join('');
+function render(){
+  const sc={};sel.forEach(k=>{const[g,o]=k.split('-');const w=GROUPS[g][1][o][1];for(const m in w)sc[m]=(sc[m]||0)+w[m];});
+  const r=$('#result'),tot=Object.values(sc).reduce((a,b)=>a+b,0);
+  if(!tot){r.hidden=true;return;}
+  const top=Object.entries(sc).sort((a,b)=>b[1]-a[1]).slice(0,3),M=MOODS[top[0][0]];
+  r.hidden=false;
+  r.innerHTML=`<span class="pill">Best read</span><h3>${M.n}</h3>`+
+   top.map(([m,v])=>`<div style="font-size:13px;color:var(--mut)">${MOODS[m].n}</div><div class="bar"><i style="width:${Math.round(100*v/top[0][1])}%"></i></div>`).join('')+
+   `<b>Your reply</b><ul>${M.do.map(x=>`<li>${x}</li>`).join('')}</ul>`+
+   (M.snd?`<button class="go" id="rplay">▶ Play: ${SOUNDS[M.snd].n}</button>`:`<p class="sub">Best reply is silence and space.</p>`)+
+   `<p class="sub"><b>Avoid:</b> ${M.no}</p><p class="sub">If a behavior is new, sudden or lasts more than a day or two (hiding, crying at the litter box, not eating), see a vet.</p>`;
+  const b=$('#rplay');if(b)b.onclick=()=>playSound(M.snd);
+}
+$$('#groups [data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,on=!sel.has(k);on?sel.add(k):sel.delete(k);b.setAttribute('aria-pressed',on);render();});
+$('#clear').onclick=()=>{sel.clear();$$('#groups [data-k]').forEach(b=>b.setAttribute('aria-pressed',false));render();};
+
+/* ---------- listen ---------- */
+let stream=null,an=null,timer=null,src=null;
+const ev=[];
+function pitchOf(buf,sr){
+  let r0=0;for(let i=0;i<buf.length;i++)r0+=buf[i]*buf[i];
+  if(r0/buf.length<1e-5)return null;
+  const lmin=Math.floor(sr/1500),lmax=Math.floor(sr/150);let best=0,bl=0;
+  for(let l=lmin;l<=lmax;l++){let s=0;for(let i=0;i<buf.length-l;i++)s+=buf[i]*buf[i+l];s/=r0;if(s>best){best=s;bl=l;}}
+  return best>.45?{f:sr/bl,c:best}:null;
+}
+const med=a=>{const s=[...a].sort((x,y)=>x-y);return s.length?s[Math.floor(s.length/2)]:0;};
+function classify(e){
+  const {dur,p,slope,cent,peak}=e;let t,m,reply;
+  if(cent<420&&dur>1.2&&(!p||e.pr<.3)){t='Purr';m='Calm and content (cats also purr to self-soothe when stressed).';reply=null;}
+  else if(dur<.45&&slope>.06){t='Chirp or trill';m='Friendly greeting or a "follow me" call.';reply='mrrp';}
+  else if(dur>=1.4&&p<520){t='Long low yowl';m='Demanding, lonely or distressed. Check food, water, litter and doors. If it is new or constant, call a vet.';reply=null;}
+  else if(p>=800&&dur<1){t='High, kitten-like mew';m='Asking for care or attention.';reply='mew';}
+  else if(slope<-.1){t='Falling meow';m='A request or mild complaint: food, a door, attention.';reply='meow';}
+  else if(slope>.1){t='Rising meow';m='A greeting or a "hey?" question.';reply='mrrp';}
+  else{t='Plain meow';m='Attention or hello. Cats mainly meow at people.';reply='meow';}
+  if(peak>.35&&t!=='Purr')m+=' It was loud, so your cat means it.';
+  return {t,m,reply};
+}
+function addEvent(e){
+  const c=classify(e);ev.unshift({...e,...c});
+  $('#events').innerHTML=ev.slice(0,8).map((x,i)=>`<div class="ev"><b>${x.t} <span class="pill">rough guess</span></b><small>${x.dur.toFixed(1)} s${x.p?`, about ${Math.round(x.p)} Hz`:''}</small><div>${x.m}</div>${x.reply?`<button class="go" data-r="${x.reply}" style="margin-top:6px">▶ Reply: ${SOUNDS[x.reply].n}</button>`:''}</div>`).join('');
+  $$('#events [data-r]').forEach(b=>b.onclick=()=>playSound(b.dataset.r));
+}
+function stopListen(){clearInterval(timer);timer=null;if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('#lgo').textContent='🎙️ Start listening';$('#lmsg').textContent='Not listening.';$('#lvl').style.width='0';}
+$('#lgo').onclick=async()=>{
+  if(timer){stopListen();return;}
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+  }catch(err){
+    $('#lmsg').textContent='The microphone is blocked here . Allow the microphone for Cat Talk in your phone settings and try again.';return;
+  }
+  const a=ctx();src=a.createMediaStreamSource(stream);an=a.createAnalyser();an.fftSize=2048;src.connect(an);
+  const td=new Float32Array(2048),fd=new Uint8Array(an.frequencyBinCount),sr=a.sampleRate;
+  let floor=.01,cur=null,quiet=0;
+  $('#lgo').textContent='⏹ Stop listening';$('#lmsg').textContent='Listening… keep it quiet and put the phone near your cat.';
+  timer=setInterval(()=>{
+    an.getFloatTimeDomainData(td);an.getByteFrequencyData(fd);
+    let s=0,pk=0;for(const v of td){s+=v*v;if(Math.abs(v)>pk)pk=Math.abs(v);}const rms=Math.sqrt(s/td.length);
+    $('#lvl').style.width=Math.min(100,rms*600)+'%';
+    const thr=Math.max(.02,floor*3);
+    if(rms>thr){
+      if(!cur)cur={t0:performance.now(),ps:[],pc:[],cs:[],peak:0};
+      quiet=0;cur.peak=Math.max(cur.peak,pk);
+      const p=pitchOf(td,sr);if(p){cur.ps.push(p.f);cur.pc.push(p.c);}
+      let n=0,d=0;for(let i=1;i<fd.length;i++){n+=i*fd[i];d+=fd[i];}cur.cs.push(d?n/d*sr/2048:0);
+    }else{
+      floor=.97*floor+.03*rms;
+      if(cur){quiet++;if(quiet>8){
+        const dur=(performance.now()-cur.t0)/1000-.25;
+        if(dur>.12){
+          const k=Math.max(2,Math.floor(cur.ps.length/3)),a1=med(cur.ps.slice(0,k)),a2=med(cur.ps.slice(-k));
+          addEvent({dur,p:med(cur.ps),pr:cur.ps.length/Math.max(1,cur.cs.length),slope:cur.ps.length>3&&a1?(a2-a1)/a1:0,cent:med(cur.cs),peak:cur.peak});
+        }
+        cur=null;quiet=0;}}
+    }
+  },30);
+};
+</script>
+</body>
+</html>
